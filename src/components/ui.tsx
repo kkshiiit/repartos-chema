@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { displayDate, serializeDateInput } from '../utils/dateInput';
 import { userError } from '../services/errors';
 import React, {
@@ -783,6 +784,7 @@ export function Screen({
   fab?: { label: string; icon: React.ComponentType<{ size: number; color: string }>; onPress: () => void };
 }) {
   const { C, s } = useUI();
+  const { mode: themeMode } = useTheme();
   const { session, error: authError } = useAuth(),
     inv = useInventory(),
     { width } = useWindowDimensions(),
@@ -915,6 +917,9 @@ export function Screen({
       edges={back ? ['top', 'bottom', 'left', 'right'] : ['left', 'right']}
       style={{ flex: 1, backgroundColor: C.bg }}
     >
+      {/* La franja de arriba es oscura en Sol y en Noche: la hora y los íconos van en blanco.
+          En pantallas internas (sin franja) siguen el fondo de la app. */}
+      <StatusBar style={!back || themeMode === 'dark' ? 'light' : 'dark'} />
       {band}
       {scroll ? (
         <ScrollView

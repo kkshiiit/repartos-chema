@@ -305,7 +305,7 @@ function Setup() {
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text accessibilityRole="header" style={{ color: C.text, fontFamily: fonts.display, fontSize: 20, lineHeight: 24 }}>
+        <Text accessibilityRole="header" numberOfLines={1} style={{ color: C.text, fontFamily: fonts.display, fontSize: 20, lineHeight: 24, flexShrink: 1 }}>
           Terminá de configurar
         </Text>
         <Text style={{ color: C.muted, fontFamily: fonts.semibold, fontSize: 14 }}>
