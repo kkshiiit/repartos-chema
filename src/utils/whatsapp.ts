@@ -33,3 +33,18 @@ export function mapsUrl(o: Pick<ObraCard, 'coordenadas' | 'direccion' | 'localid
   if (!query) throw new Error('Falta ubicación.');
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
 }
+
+/** Aviso al cliente un día antes: texto corto, con la fecha y la dirección. */
+export function avisoText(o: Pick<ObraCard, 'clienteNombre' | 'direccion' | 'localidadBarrio'>, para: 'ENTREGA' | 'RETIRO', fecha: string, negocio: string) {
+  const [y, m, d] = fecha.split('-');
+  void y;
+  const cuando = `mañana ${d}/${m}`;
+  return para === 'RETIRO'
+    ? `Hola ${o.clienteNombre}, te escribimos de ${negocio}. ${cuando.charAt(0).toUpperCase() + cuando.slice(1)} pasamos a retirar los andamios de ${o.direccion}, ${o.localidadBarrio}. ¿Queda todo desarmado y a mano? Gracias.`
+    : `Hola ${o.clienteNombre}, te escribimos de ${negocio}. ${cuando.charAt(0).toUpperCase() + cuando.slice(1)} llevamos los andamios a ${o.direccion}, ${o.localidadBarrio}. ¿Va a haber alguien para recibirlos? Gracias.`;
+}
+export function avisoUrl(telefono: string, texto: string) {
+  const phone = telefono.replace(/\D/g, '');
+  if (!/^\d{8,15}$/.test(phone)) throw new Error('El cliente no tiene teléfono con código de país.');
+  return `https://wa.me/${phone}?text=${encodeURIComponent(texto)}`;
+}

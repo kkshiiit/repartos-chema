@@ -1,6 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { kv } from '../../src/sync/kv';
+import { addCalendarDays , BUSINESS_TIME_ZONE } from '../../src/utils/retirementCalendar';
+import { avisoDe } from '../../src/domain/extras';
+import { avisoText, avisoUrl } from '../../src/utils/whatsapp';
+import { openLink } from '../../src/services/links';
 import {
   CalendarClock,
   Check,
@@ -8,15 +13,16 @@ import {
   CircleAlert,
   PackageMinus,
   PackagePlus,
+  MessageCircle,
   Plus,
+  X,
 } from 'lucide-react-native';
 import { useInventory } from '../../src/context/InventoryContext';
 import { useAuth } from '../../src/context/AuthContext';
-import { Button, Screen, useUI } from '../../src/components/ui';
+import { Button, IconButton, Screen, useUI } from '../../src/components/ui';
 import { LegacyImport } from '../../src/components/LegacyImport';
 import { businessDate } from '../../src/domain/rules';
 import { rentalTaskForDate } from '../../src/utils/listPresentation';
-import { BUSINESS_TIME_ZONE } from '../../src/utils/retirementCalendar';
 import { useBusinessClock } from '../../src/hooks/useBusinessClock';
 import { api } from '../../src/sync/api';
 import { fonts } from '../../src/theme/tokens';
@@ -44,6 +50,8 @@ export default function Today() {
   const plan = useMemo(() => {
     const overdue: ObraCard[] = [],
       due: ObraCard[] = [],
+      undated: ObraCard[] = [],
+      tomorrow: ObraCard[] = [],
       done: { obra: ObraCard; kind: 'DELIVER' | 'RETIRE' }[] = [];
     let upcoming = 0,
       nextDate = '';
@@ -51,6 +59,8 @@ export default function Today() {
       const task = rentalTaskForDate(o, today);
       if (task.group === 'overdue') overdue.push(o);
       else if (task.group === 'today') due.push(o);
+      else if (task.group === 'unprepared' || task.group === 'undated') undated.push(o);
+      if (task.date && task.date === addCalendarDays(today, 1)) tomorrow.push(o);
       else if (task.group === 'upcoming') {
         upcoming++;
         if (!nextDate || (task.date && task.date < nextDate)) nextDate = task.date || '';
@@ -61,7 +71,7 @@ export default function Today() {
     const byDate = (a: ObraCard, b: ObraCard) =>
       (rentalTaskForDate(a, today).date || '').localeCompare(rentalTaskForDate(b, today).date || '');
     overdue.sort(byDate);
-    return { overdue, due, done, upcoming, nextDate };
+    return { overdue, due, done, upcoming, nextDate, undated, tomorrow };
   }, [state.obras, today]);
   const total = plan.overdue.length + plan.due.length + plan.done.length;
   const left = plan.overdue.length + plan.due.length;
@@ -83,6 +93,14 @@ export default function Today() {
         <Group title="Para hoy" count={plan.due.length}>
           {plan.due.map((o, i) => (
             <TaskRow key={o.id} obra={o} today={today} last={i === plan.due.length - 1} />
+          ))}
+        </Group>
+      ) : null}
+      {plan.tomorrow.length ? <Notify obras={plan.tomorrow} today={today} /> : null}
+      {plan.undated.length ? (
+        <Group title="Sin fecha" count={plan.undated.length}>
+          {plan.undated.map((o, i) => (
+            <TaskRow key={o.id} obra={o} today={today} last={i === plan.undated.length - 1} />
           ))}
         </Group>
       ) : null}
@@ -228,7 +246,15 @@ function TaskRow({ obra, today, last }: { obra: ObraCard; today: string; last: b
   const deliver = task.kind === 'DELIVER';
   const Icon = deliver ? PackagePlus : PackageMinus;
   const late = task.group === 'overdue';
-  const verb = deliver ? 'Entregar' : 'Retirar';
+  // Sin carga no se puede entregar: el botón lleva directo a prepararla. Sin fecha: a ponerla.
+  const noLoad = deliver && !obra.materialesCargados.length;
+  const noDate = task.date === null;
+  const verb = noDate ? 'Poner fecha' : noLoad ? 'Preparar carga' : deliver ? 'Entregar' : 'Retirar';
+  const target = noDate
+    ? `/obra/editar?id=${obra.id}`
+    : noLoad
+      ? `/obra/${obra.id}?accion=carga`
+      : `/obra/${obra.id}?accion=${deliver ? 'entrega' : 'retiro'}`;
   return (
     <View style={[s.row, rowStyle(C, last)]}>
       <Pressable
@@ -251,23 +277,29 @@ function TaskRow({ obra, today, last }: { obra: ObraCard; today: string; last: b
           </Text>
           {late ? (
             <Text style={{ color: C.danger, fontFamily: fonts.semibold, fontSize: 13 }}>{task.label}</Text>
+          ) : noDate ? (
+            <Text style={{ color: C.muted, fontFamily: fonts.medium, fontSize: 13 }}>{task.label}</Text>
+          ) : noLoad ? (
+            <Text style={{ color: C.muted, fontFamily: fonts.medium, fontSize: 13 }}>Todavía sin materiales cargados</Text>
           ) : null}
         </View>
       </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${verb} ${obra.clienteNombre}`}
-        onPress={() => router.push(`/obra/${obra.id}?accion=${deliver ? 'entrega' : 'retiro'}`)}
+        onPress={() => router.push(target as '/')}
         style={({ pressed }) => ({
           minHeight: 40,
           paddingHorizontal: 14,
           borderRadius: 10,
           justifyContent: 'center',
-          backgroundColor: C.primary,
+          backgroundColor: noLoad || noDate ? 'transparent' : C.primary,
+          borderWidth: noLoad || noDate ? 1 : 0,
+          borderColor: C.controlBorder,
           opacity: pressed ? 0.85 : 1,
         })}
       >
-        <Text style={{ color: C.onPrimary, fontFamily: fonts.semibold, fontSize: 15 }}>{verb}</Text>
+        <Text style={{ color: noLoad || noDate ? C.text : C.onPrimary, fontFamily: fonts.semibold, fontSize: 15 }}>{verb}</Text>
       </Pressable>
     </View>
   );
@@ -280,19 +312,31 @@ function TaskRow({ obra, today, last }: { obra: ObraCard; today: string; last: b
 function Setup() {
   const { C, s } = useUI();
   const { state } = useInventory();
-  const { session, members } = useAuth();
+  const { session, members, refreshMembers } = useAuth();
   const [hasPin, setHasPin] = useState<boolean | null>(null);
+  const hideKey = session ? `chema2:setup-hidden:${session.teamId}` : '';
+  const [hidden, setHidden] = useState<boolean | null>(null);
   useEffect(() => {
-    let alive = true;
-    if (session)
-      api
-        .pinStatus(session.code)
-        .then((v) => alive && setHasPin(!!v?.hasPin))
-        .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [session]);
+    if (!hideKey) return;
+    kv.getItem(hideKey)
+      .then((v) => setHidden(v === '1'))
+      .catch(() => setHidden(false));
+  }, [hideKey]);
+  // Al volver a esta pantalla (por ejemplo después de elegir el PIN) se vuelve a mirar qué falta.
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      if (session)
+        api
+          .pinStatus(session.code)
+          .then((v) => alive && setHasPin(!!v?.hasPin))
+          .catch(() => undefined);
+      refreshMembers().catch(() => undefined);
+      return () => {
+        alive = false;
+      };
+    }, [session, refreshMembers]),
+  );
   const steps = [
     { label: 'Crear el equipo', done: true, go: () => undefined },
     { label: 'Cargar los materiales del depósito', done: state.materiales.length > 0, go: () => router.push('/galpon') },
@@ -301,16 +345,24 @@ function Setup() {
     { label: 'Crear el primer alquiler', done: state.obras.length > 0, go: () => router.push('/obra/nueva') },
   ];
   const doneCount = steps.filter((v) => v.done).length;
-  if (doneCount === steps.length) return null;
+  if (doneCount === steps.length || hidden !== false) return null;
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text accessibilityRole="header" numberOfLines={1} style={{ color: C.text, fontFamily: fonts.display, fontSize: 20, lineHeight: 24, flexShrink: 1 }}>
           Terminá de configurar
         </Text>
-        <Text style={{ color: C.muted, fontFamily: fonts.semibold, fontSize: 14 }}>
+        <Text style={{ color: C.muted, fontFamily: fonts.semibold, fontSize: 14, flex: 1 }}>
           {doneCount} de {steps.length}
         </Text>
+        <IconButton
+          label="Ocultar esta lista"
+          icon={X}
+          onPress={() => {
+            setHidden(true);
+            if (hideKey) kv.setItem(hideKey, '1').catch(() => undefined);
+          }}
+        />
       </View>
       <View style={{ borderRadius: 14, borderWidth: 1, borderColor: C.hairline, overflow: 'hidden', backgroundColor: C.panel }}>
         {steps.map((step, i) => (
@@ -350,6 +402,86 @@ function Setup() {
             {step.done ? null : <ChevronRight size={18} color={C.muted} />}
           </Pressable>
         ))}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Avisar mañana: un mensaje de WhatsApp listo para cada cliente con entrega o retiro mañana.
+ * «Avisados 1 de 3» deja a la vista lo que falta (efecto Zeigarnik).
+ */
+function Notify({ obras, today }: { obras: ObraCard[]; today: string }) {
+  const { C, s } = useUI();
+  const { record } = useInventory();
+  const { session } = useAuth();
+  const done = obras.filter((o) => avisoDe(o, rentalTaskForDate(o, today).kind === 'DELIVER' ? 'ENTREGA' : 'RETIRO') === today).length;
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text accessibilityRole="header" style={{ color: C.text, fontFamily: fonts.display, fontSize: 20, lineHeight: 24 }}>
+          Avisar para mañana
+        </Text>
+        <Text style={{ color: C.muted, fontFamily: fonts.semibold, fontSize: 14 }}>
+          {done} de {obras.length} avisados
+        </Text>
+      </View>
+      <View style={{ borderRadius: 14, borderWidth: 1, borderColor: C.hairline, overflow: 'hidden', backgroundColor: C.panel }}>
+        {obras.map((o, i) => {
+          const task = rentalTaskForDate(o, today);
+          const para = task.kind === 'DELIVER' ? 'ENTREGA' : 'RETIRO';
+          const avisado = avisoDe(o, para) === today;
+          const phone = o.clienteTelefono.replace(/\D/g, '');
+          const hasPhone = /^\d{8,15}$/.test(phone);
+          return (
+            <View key={o.id} style={[s.row, rowStyle(C, i === obras.length - 1)]}>
+              <View style={[dot, { backgroundColor: avisado ? C.successBackground : C.panel2 }]}>
+                {avisado ? <Check size={18} color={C.success} strokeWidth={3} /> : <MessageCircle size={18} color={C.text} />}
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Abrir ${o.clienteNombre}`}
+                onPress={() => router.push(`/obra/${o.id}`)}
+                style={{ flex: 1, minWidth: 0 }}
+              >
+                <Text numberOfLines={1} style={{ color: avisado ? C.muted : C.text, fontFamily: fonts.semibold, fontSize: 16 }}>
+                  {o.clienteNombre}
+                </Text>
+                <Text style={{ color: avisado ? C.success : C.muted, fontFamily: fonts.medium, fontSize: 13 }}>
+                  {avisado ? 'Avisado' : para === 'RETIRO' ? 'Retiro mañana' : 'Entrega mañana'}
+                  {!hasPhone ? ' · sin teléfono' : ''}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={hasPhone ? `Avisar a ${o.clienteNombre} por WhatsApp` : `Agregar teléfono de ${o.clienteNombre}`}
+                onPress={async () => {
+                  if (!hasPhone) return router.push(`/obra/editar?id=${o.id}` as '/');
+                  await openLink(avisoUrl(o.clienteTelefono, avisoText(o, para, task.date!, session?.teamName || 'Chema Andamios')));
+                  await record?.(`Avisó a ${o.clienteNombre} por WhatsApp (${para === 'RETIRO' ? 'retiro' : 'entrega'} de mañana)`, {
+                    kind: 'AVISO',
+                    obraId: o.id,
+                    para,
+                    fecha: today,
+                  });
+                }}
+                style={({ pressed }) => ({
+                  minHeight: 40,
+                  paddingHorizontal: 12,
+                  borderRadius: 10,
+                  justifyContent: 'center',
+                  borderWidth: 1,
+                  borderColor: C.controlBorder,
+                  opacity: pressed ? 0.85 : 1,
+                })}
+              >
+                <Text style={{ color: C.text, fontFamily: fonts.semibold, fontSize: 15 }}>
+                  {!hasPhone ? 'Agregar teléfono' : avisado ? 'Reenviar' : 'Avisar'}
+                </Text>
+              </Pressable>
+            </View>
+          );
+        })}
       </View>
     </View>
   );

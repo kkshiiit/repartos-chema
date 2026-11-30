@@ -8,6 +8,7 @@ import { fonts } from '../theme/tokens';
 import { DeleteRentalButton } from './DeleteRentalButton';
 import { deleteBlocker } from '../utils/deleteRental';
 import { StatusChip } from './StatusChip';
+import { pesos, saldo } from '../domain/extras';
 import { rentalSummary, rentalTaskForDate, rentalMaterialPreview } from '../utils/listPresentation';
 import { businessDate } from '../domain/rules';
 import { formatDate } from '../utils/formatters';
@@ -49,6 +50,7 @@ export function CardObra({
       ? 'Sin fecha de retiro'
       : '';
   // En lo urgente (hoy o atrasado) la acción va directo en la tarjeta: un toque en vez de tres.
+  const noLoad = task.kind === 'DELIVER' && !o.materialesCargados.length;
   const quick = task.kind !== 'FINISHED' && task.date !== null && (task.group === 'overdue' || task.group === 'today');
   return (
     <Pressable
@@ -82,6 +84,9 @@ export function CardObra({
           <Text numberOfLines={1} style={[s.muted, { fontSize: 14 }]}>
             {rentalMaterialPreview(o, materials)}
           </Text>
+          {(saldo(o) ?? 0) > 0 ? (
+            <Text style={{ color: C.warning, fontFamily: fonts.semibold, fontSize: 14 }}>Debe {pesos(saldo(o)!)}</Text>
+          ) : null}
         </View>
         {deleteBlocker(o) === null ? <DeleteRentalButton obra={o} size={40} /> : <ChevronRight size={20} color={C.subtle} style={{ marginTop: 2 }} />}
       </View>
@@ -96,9 +101,9 @@ export function CardObra({
         {quick ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${task.kind === 'DELIVER' ? 'Registrar entrega' : 'Registrar retiro'} de ${o.clienteNombre}`}
+            accessibilityLabel={`${noLoad ? 'Preparar carga' : task.kind === 'DELIVER' ? 'Registrar entrega' : 'Registrar retiro'} de ${o.clienteNombre}`}
             hitSlop={6}
-            onPress={() => router.push(`/obra/${o.id}?accion=${task.kind === 'DELIVER' ? 'entrega' : 'retiro'}`)}
+            onPress={() => router.push(`/obra/${o.id}?accion=${noLoad ? 'carga' : task.kind === 'DELIVER' ? 'entrega' : 'retiro'}`)}
             style={({ pressed }) => ({
               flexDirection: 'row',
               alignItems: 'center',
@@ -112,7 +117,7 @@ export function CardObra({
           >
             <Truck size={17} color={C.onPrimary} />
             <Text style={{ color: C.onPrimary, fontFamily: fonts.semibold, fontSize: 15 }}>
-              {task.kind === 'DELIVER' ? 'Entregar' : 'Retirar'}
+              {noLoad ? 'Preparar carga' : task.kind === 'DELIVER' ? 'Entregar' : 'Retirar'}
             </Text>
           </Pressable>
         ) : when ? (

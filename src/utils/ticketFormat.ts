@@ -1,6 +1,7 @@
 import type { AppState, ObraCard, UserProfile } from '../types';
 import { formatDate } from './formatters';
 import { isCalendarDate } from './retirementCalendar';
+import { cobroDe, pagado, pesos, saldo } from '../domain/extras';
 
 export type TicketFormat = 'pdf' | 'texto' | 'whatsapp' | 'word' | 'excel';
 export const TICKET_FORMATS: { value: TicketFormat; label: string; detail: string }[] = [
@@ -49,6 +50,20 @@ export function ticketData(o: ObraCard, state: AppState, business: string, user:
 const when = (d: Date) =>
   d.toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short' });
 
+/** Precio, pagado y saldo: sólo si el alquiler tiene precio o pagos cargados. */
+function cobroLines(o: ObraCard): string[] {
+  const c = cobroDe(o);
+  if (c.precio === undefined && !c.pagos.length) return [];
+  const rest = saldo(o);
+  return [
+    '',
+    '*Cobro*',
+    c.precio !== undefined ? `Precio: ${pesos(c.precio)}` : '',
+    `Pagado: ${pesos(pagado(o))}`,
+    rest !== null ? `*${rest > 0 ? `Saldo pendiente: ${pesos(rest)}` : 'Pagado completo'}*` : '',
+  ].filter(Boolean);
+}
+
 export function ticketText(t: TicketData) {
   const o = t.obra;
   return [
@@ -68,6 +83,7 @@ export function ticketText(t: TicketData) {
       ? t.lines.map((l) => `• ${l.cantidad} × ${l.nombre}${l.medida ? ` (${l.medida})` : ''}${l.apodo ? ` – ${l.apodo}` : ''}`)
       : ['• Sin materiales cargados']),
     `*Total: ${t.total} piezas*`,
+    ...cobroLines(o),
     '',
     o.recibidoPor ? `Recibió: ${o.recibidoPor}` : '',
     o.entregadoPor?.length ? `Entregó: ${o.entregadoPor.join(', ')}` : '',
@@ -81,6 +97,12 @@ export function ticketText(t: TicketData) {
 
 const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+function cobroHtml(o: ObraCard) {
+  const lines = cobroLines(o).filter((l) => l && l !== '*Cobro*');
+  if (!lines.length) return '';
+  return `<h2>Cobro</h2><div class="box">${lines.map((l) => `<div class="value">${esc(l.replace(/\*/g, ''))}</div>`).join('')}</div>`;
+}
 
 export function ticketHtml(t: TicketData) {
   const o = t.obra;
@@ -141,6 +163,7 @@ ${o.observaciones ? `<h2>Observaciones</h2><div class="notes">${esc(o.observacio
 <div><div class="label">Entregó</div><div class="value">${esc(o.entregadoPor?.join(', ') || '—')}</div></div>
 <div><div class="label">Recibió</div><div class="value">${esc(o.recibidoPor || '—')}</div></div>
 </div>
+${cobroHtml(o)}
 <div class="sign"><div>Firma y aclaración del cliente</div><div>Firma ${esc(t.business)}</div></div>
 <div class="foot">Atendió ${esc(t.issuedBy)} · Documento generado con Chema Andamios</div>
 </body></html>`;

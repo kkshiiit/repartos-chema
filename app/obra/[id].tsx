@@ -19,11 +19,14 @@ import {
   MoreVertical,
   TriangleAlert,
   LocateFixed,
+  Wallet,
   PackageCheck,
   RotateCcw,
   Trash2,
 } from 'lucide-react-native';
 import { coordsFromText } from '../../src/utils/coords';
+import { CobroPanel, cobroResumen } from '../../src/components/CobroPanel';
+import { saldo } from '../../src/domain/extras';
 import { ToolGroup, ToolRow } from '../../src/components/ToolsLayout';
 import * as Location from 'expo-location';
 import { useInventory, makeId } from '../../src/context/InventoryContext';
@@ -61,7 +64,7 @@ export default function Detail() {
     { state, dispatch } = useInventory(),
     { user } = useAuth();
   const o = state.obras.find((o) => o.id === id);
-  const [modal, setModal] = useState(accion === 'entrega' || accion === 'retiro' ? accion : ''),
+  const [modal, setModal] = useState(accion === 'entrega' || accion === 'retiro' || accion === 'carga' ? accion : ''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [recoveryDestination, setRecoveryDestination] = useState('galpon'),
@@ -325,6 +328,9 @@ export default function Detail() {
             />
           ) : null}
         </View>
+        <Disclosure title="Cobro" icon={Wallet} detail={cobroResumen(o)} initiallyOpen={(saldo(o) ?? 0) > 0}>
+          <CobroPanel obra={o} />
+        </Disclosure>
         <Disclosure
           key={o.faltantesRegistrados?.length || 0}
           title="Faltantes y recuperaciones"

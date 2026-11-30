@@ -12,6 +12,8 @@ export interface InventoryValue {
   dismissRejected?: (id?: string) => Promise<void>;
   /** Deja constancia en la auditoría de una acción sin efecto en el stock. */
   note?: (accion: string, obraId?: string) => Promise<void>;
+  /** Registra un cambio de cobros, avisos o ajustes (queda en la Auditoría con `accion`). */
+  record?: (accion: string, data: import('../domain/extras').NoteData) => Promise<void>;
   /** Reemplaza el inventario del equipo por una copia (queda auditado). */
   /** Copias guardadas en el servidor (automáticas y previas a restaurar). */
   backups?: () => Promise<import('../sync/api').BackupInfo[]>;

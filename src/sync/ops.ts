@@ -1,5 +1,6 @@
 import type { Action, ActivityLog, AppState, DomainSnapshot, Operation, UserProfile } from '../types';
 import { applyOperation, clone } from '../domain/engine';
+import { applyExtra, type NoteData } from '../domain/extras';
 
 /** Reemplaza todo el inventario del equipo por una copia importada (queda auditado). */
 export interface ImportAction {
@@ -14,6 +15,8 @@ export interface NoteAction {
   type: 'NOTE';
   accion: string;
   obraId?: string;
+  /** Cambio estructurado (cobros, avisos, ajustes). Las versiones anteriores sólo registran `accion`. */
+  data?: NoteData;
 }
 export type SyncAction = Action | ImportAction | NoteAction;
 export interface SyncOperation extends Omit<Operation, 'action'> {
@@ -51,6 +54,7 @@ export function applySync(current: AppState, op: SyncOperation): AppState {
     s.combos = snap.combos;
     s.responsables = snap.responsables;
     s.notificaciones = snap.notificaciones || [];
+    // Los ajustes del equipo (por ejemplo «pedir foto al entregar») no viajan en las copias: se conservan.
     s.revision += 1;
     s.appliedIds.push(op.id);
     pushLog(
@@ -64,6 +68,7 @@ export function applySync(current: AppState, op: SyncOperation): AppState {
   }
   if (a.type === 'NOTE') {
     const s = clone(current);
+    if (a.data) applyExtra(s, a.data);
     s.appliedIds.push(op.id);
     pushLog(s, op, a.accion.slice(0, 200), a.obraId);
     return s;

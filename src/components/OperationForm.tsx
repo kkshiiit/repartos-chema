@@ -2,14 +2,19 @@ import { userError } from '../services/errors';
 import { useFeedback } from '../context/FeedbackContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
-import type { IncidentInput, ObraCard } from '../types';
-import { useInventory } from '../context/InventoryContext';
+import type { IncidentInput, ObraCard, PhotoRef } from '../types';
+import { ajustesDe } from '../domain/extras';
+import { selectPhoto } from '../services/storageService';
+import { PhotoImage } from './PhotoImage';
+import { makeId , useInventory } from '../context/InventoryContext';
 import { useAuth } from '../context/AuthContext';
 import { Button, Chip, Field, Notice, Select, StepTitle, useUI, usePanelChanges } from './ui';
-import { TriangleAlert } from 'lucide-react-native';
+import { Camera, ImagePlus, TriangleAlert } from 'lucide-react-native';
 import { SmartCounter } from './SmartCounter';
 import { FaltantesForm } from './FaltantesForm';
-import { required } from '../domain/rules';
+import { businessDate, required } from '../domain/rules';
+import { CalendarField } from './DateTimeFields';
+import { displayDate } from '../utils/dateInput';
 export function Drivers({
   value,
   onChange,
@@ -134,7 +139,12 @@ export function OperationForm({
     [incidents, setIncidents] = useState<IncidentInput[]>([]),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
-    [retiro, setRetiro] = useState(obra.fechaRetiroEstimada),
+    // Entrega atrasada: si el retiro previsto ya pasó, arrancar desde hoy (el servidor no acepta un retiro anterior a la entrega).
+    [retiro, setRetiro] = useState(() =>
+      mode === 'entrega' && (!obra.fechaRetiroEstimada || obra.fechaRetiroEstimada < businessDate())
+        ? businessDate()
+        : obra.fechaRetiroEstimada,
+    ),
     [motivo, setMotivo] = useState(''),
     [origins, setOrigins] = useState<Record<string, string>>({}),
     [target, setTarget] = useState(''),
@@ -149,6 +159,21 @@ export function OperationForm({
   const saving = useRef(false);
   const [driverError, setDriverError] = useState('');
   const [showIncidents, setShowIncidents] = useState(false);
+  const needsPhoto = mode === 'entrega' && !!ajustesDe(state).fotoEntrega;
+  const [photo, setPhoto] = useState<PhotoRef | null>(null);
+  const takePhoto = async (camera: boolean) => {
+    try {
+      const p = await selectPhoto(makeId(), user!.uid, camera);
+      if (p) {
+        markDirty();
+        setPhoto(p);
+        setError('');
+      }
+    } catch (e) {
+      setError(userError(e));
+    }
+  };
+  const retiroMoved = mode === 'entrega' && !!obra.fechaRetiroEstimada && obra.fechaRetiroEstimada < businessDate();
   const shortages = obra.materialesCargados.filter(
     (i) => i.cantidad > (state.materiales.find((m) => m.id === i.materialId)?.cantidadGalpon || 0),
   );
@@ -256,12 +281,28 @@ export function OperationForm({
             onChangeText={setReceived}
             maxLength={80}
           />
-          <Field
-            label="Retiro previsto · AAAA-MM-DD"
-            value={retiro}
-            onChangeText={setRetiro}
-            maxLength={10}
-          />
+          <CalendarField label="Retiro previsto" value={retiro} onChange={setRetiro} disabled={busy} />
+          {needsPhoto ? (
+            <>
+              <StepTitle n={4} title="Foto de lo entregado" hint="El equipo pide una foto antes de confirmar. Queda en el alquiler para todos." />
+              {photo ? (
+                <View style={[s.row, { gap: 12 }]}>
+                  <View style={{ width: 120 }}>
+                    <PhotoImage photo={photo} />
+                  </View>
+                  <Button label="Sacar otra" variant="ghost" compact onPress={() => takePhoto(true)} />
+                </View>
+              ) : (
+                <View style={[s.row, { gap: 8, flexWrap: 'wrap' }]}>
+                  <Button label="Tomar foto" icon={Camera} compact onPress={() => takePhoto(true)} />
+                  <Button label="Elegir foto" icon={ImagePlus} variant="secondary" compact onPress={() => takePhoto(false)} />
+                </View>
+              )}
+            </>
+          ) : null}
+          {retiroMoved ? (
+            <Notice text={`La fecha de retiro anterior (${displayDate(obra.fechaRetiroEstimada)}) ya pasó: la cambiamos a hoy. Ajustala si el cliente la sigue usando más días.`} />
+          ) : null}
         </>
       ) : null}
       {mode === 'retiro' ? (
@@ -352,6 +393,10 @@ export function OperationForm({
         loading={busy}
         onPress={async () => {
           if (saving.current) return;
+          if (needsPhoto && !photo) {
+            setError('Falta la foto de lo entregado (paso 4).');
+            return;
+          }
           if (mode !== 'faltante' && !drivers.length) {
             setDriverError('Elegí quién lo hace (tocá un nombre).');
             return;
@@ -360,6 +405,7 @@ export function OperationForm({
           setBusy(true);
           setError('');
           try {
+            if (mode === 'entrega' && photo) await dispatch({ type: 'PHOTO', obraId: obra.id, photo });
             if (mode === 'entrega')
               await dispatch({
                 type: 'DELIVER',

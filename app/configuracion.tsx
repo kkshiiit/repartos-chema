@@ -7,9 +7,10 @@ import { ToolGroup, ToolRow } from '../src/components/ToolsLayout';
 import { userError } from '../src/services/errors';
 import { useTheme } from '../src/context/ThemeContext';
 import React, { useEffect, useState } from 'react';
-import { View, Text, Share, Pressable } from 'react-native';
+import { View, Text, Share, Pressable, Switch } from 'react-native';
 import {
   ArchiveRestore,
+  Camera,
   Bell,
   ClipboardList,
   FileSpreadsheet,
@@ -49,6 +50,7 @@ import { fonts } from '../src/theme/tokens';
 import { ResponsableCard } from '../src/components/ResponsableCard';
 import { usePin } from '../src/context/PinContext';
 import { api } from '../src/sync/api';
+import { ajustesDe } from '../src/domain/extras';
 
 type Panel = 'feedback' | 'responsables' | 'copies' | 'depot' | 'members' | 'rotate';
 const titles: Record<Panel, string> = {
@@ -215,7 +217,8 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
         <ToolRow label="Responsables de reparto" value={String(state.responsables.length)} icon={Truck} onPress={() => open('responsables')} />
         <ToolRow label="Dirección del depósito" detail={depot.direccion} icon={MapPin} onPress={() => open('depot')} />
         <ToolRow label="Planillas Word y Excel" detail="Remitos y reportes" icon={FileSpreadsheet} onPress={() => router.push('/exportar')} />
-        <ToolRow label="Avisos y sonidos" icon={Bell} onPress={() => open('feedback')} last />
+        <ToolRow label="Avisos y sonidos" icon={Bell} onPress={() => open('feedback')} />
+        <PhotoRule />
       </ToolGroup>
 
       <ToolGroup title="Equipo">
@@ -379,5 +382,36 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
         {success ? <Notice text={success} tone="success" /> : null}
       </Sheet>
     </Screen>
+  );
+}
+
+/** Regla del equipo: pedir una foto de lo entregado antes de confirmar la entrega (prueba ante reclamos). */
+function PhotoRule() {
+  const { C, s } = useUI();
+  const { state, record } = useInventory();
+  const on = !!ajustesDe(state).fotoEntrega;
+  const [busy, setBusy] = useState(false);
+  return (
+    <View style={[s.row, { gap: 12, minHeight: 64, paddingVertical: 12 }]}>
+      <Camera size={22} color={C.accent} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[s.body, { fontFamily: fonts.medium }]}>Pedir foto al entregar</Text>
+        <Text style={s.muted}>Para todo el equipo. Prueba de cómo quedó el material ante un reclamo.</Text>
+      </View>
+      <Switch
+        accessibilityLabel="Pedir foto al entregar"
+        value={on}
+        disabled={busy || !record}
+        trackColor={{ false: C.line, true: C.primary }}
+        onValueChange={async (value) => {
+          setBusy(true);
+          try {
+            await record?.(value ? 'Activó «pedir foto al entregar» para el equipo' : 'Desactivó «pedir foto al entregar»', { kind: 'AJUSTE', fotoEntrega: value });
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+    </View>
   );
 }
