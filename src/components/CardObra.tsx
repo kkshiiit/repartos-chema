@@ -20,7 +20,12 @@ export function CardObra({
   last = false,
   now = new Date(),
   materials = [],
+  onOpen,
+  selected = false,
 }: {
+  /** En tablet abre el detalle al costado en lugar de navegar. */
+  onOpen?: () => void;
+  selected?: boolean;
   obra: ObraCard;
   first?: boolean;
   last?: boolean;
@@ -57,9 +62,9 @@ export function CardObra({
       accessibilityRole="button"
       accessibilityLabel={`Abrir ${o.clienteNombre}`}
       accessibilityHint={`${o.direccion}, ${o.localidadBarrio}. ${rentalSummary(o)}. ${task.label}. Abrir detalle y operaciones.`}
-      onPress={() => router.push(`/obra/${o.id}`)}
+      onPress={() => (onOpen ? onOpen() : router.push(`/obra/${o.id}`))}
       style={({ pressed }) => ({
-        backgroundColor: pressed ? C.panel2 : C.panel,
+        backgroundColor: selected ? C.selection : pressed ? C.panel2 : C.panel,
         borderWidth: 1,
         borderColor: C.hairline,
         borderRadius: 14,

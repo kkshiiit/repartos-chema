@@ -20,13 +20,17 @@ import {
   TriangleAlert,
   LocateFixed,
   Wallet,
+  History,
+  ChevronRight,
   PackageCheck,
   RotateCcw,
   Trash2,
 } from 'lucide-react-native';
 import { coordsFromText } from '../../src/utils/coords';
 import { CobroPanel, cobroResumen } from '../../src/components/CobroPanel';
-import { saldo } from '../../src/domain/extras';
+import { pesos, saldo } from '../../src/domain/extras';
+import { alquileresDelCliente, resumenCliente } from '../../src/domain/insights';
+import type { ObraCard } from '../../src/types';
 import { ToolGroup, ToolRow } from '../../src/components/ToolsLayout';
 import * as Location from 'expo-location';
 import { useInventory, makeId } from '../../src/context/InventoryContext';
@@ -58,10 +62,14 @@ import { useBusinessClock } from '../../src/hooks/useBusinessClock';
 import { retirementCountdown } from '../../src/utils/retirementCalendar';
 import { formatDate } from '../../src/utils/formatters';
 export default function Detail() {
+  const { id, accion } = useLocalSearchParams<{ id: string; accion?: string }>();
+  return <RentalDetail key={id} id={id} accion={accion} />;
+}
+/** Detalle de un alquiler. En tablet se muestra al lado de la lista (`embedded`). */
+export function RentalDetail({ id, accion, embedded = false }: { id: string; accion?: string; embedded?: boolean }) {
   const { C, s } = useUI();
   const now = useBusinessClock();
-  const { id, accion } = useLocalSearchParams<{ id: string; accion?: string }>(),
-    { state, dispatch } = useInventory(),
+  const { state, dispatch } = useInventory(),
     { user } = useAuth();
   const o = state.obras.find((o) => o.id === id);
   const [modal, setModal] = useState(accion === 'entrega' || accion === 'retiro' || accion === 'carga' ? accion : ''),
@@ -92,7 +100,7 @@ export default function Detail() {
   };
   if (!o)
     return (
-      <Screen title="Detalle del alquiler" back>
+      <Screen title="Detalle del alquiler" back={!embedded} embedded={embedded}>
         <Empty title="Alquiler no encontrado" detail="Volvé a Alquileres." />
       </Screen>
     );
@@ -128,7 +136,8 @@ export default function Detail() {
   return (
     <Screen
       title="Alquiler"
-      back
+      back={!embedded}
+      embedded={embedded}
       footer={
         o.estadoProceso === 'PENDIENTE_ENTREGA' ? (
           <Button label="Registrar entrega" icon={Truck} onPress={() => setModal('entrega')} />
@@ -331,6 +340,7 @@ export default function Detail() {
         <Disclosure title="Cobro" icon={Wallet} detail={cobroResumen(o)} initiallyOpen={(saldo(o) ?? 0) > 0}>
           <CobroPanel obra={o} />
         </Disclosure>
+        <ClientLink obra={o} />
         <Disclosure
           key={o.faltantesRegistrados?.length || 0}
           title="Faltantes y recuperaciones"
@@ -749,5 +759,32 @@ function Info({ label, value, last }: { label: string; value: string; last?: boo
       <Text style={[s.muted, { width: 130 }]}>{label}</Text>
       <Text style={[s.body, s.grow, { fontFamily: fonts.medium }]}>{value}</Text>
     </View>
+  );
+}
+
+/** Acceso al historial del cliente, con el dato que importa a la vista (cuántos alquileres y si debe). */
+function ClientLink({ obra }: { obra: ObraCard }) {
+  const { C, s } = useUI();
+  const { state } = useInventory();
+  const list = alquileresDelCliente(state, obra);
+  const r = resumenCliente(list);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Historial de ${obra.clienteNombre}`}
+      onPress={() => router.push(`/cliente?id=${obra.id}`)}
+      style={({ pressed }) => [s.card, s.row, { gap: 12, backgroundColor: pressed ? C.panel2 : C.panel }]}
+    >
+      <History size={22} color={C.accent} />
+      <View style={s.grow}>
+        <Text style={[s.body, { fontFamily: fonts.semibold }]}>Historial del cliente</Text>
+        <Text style={s.muted}>
+          {r.total} {r.total === 1 ? 'alquiler' : 'alquileres'}
+          {r.faltantes ? ` · ${r.faltantes} faltantes` : ''}
+          {r.debe > 0 ? ` · debe ${pesos(r.debe)}` : ''}
+        </Text>
+      </View>
+      <ChevronRight size={20} color={C.muted} />
+    </Pressable>
   );
 }

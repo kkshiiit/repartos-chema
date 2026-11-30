@@ -13,6 +13,7 @@ import {
   TriangleAlert,
   MoreHorizontal,
   ArrowRightLeft,
+  CalendarSearch,
   Calculator,
   Pencil,
 } from 'lucide-react-native';
@@ -103,9 +104,7 @@ export default function WarehousePage() {
       title="Depósito"
       scroll={false}
       action={
-        user?.role === 'ADMIN' ? (
-          <Button label="Combos" variant="ghost" onPress={() => router.push('/combos')} />
-        ) : undefined
+        <Button label="¿Qué hay para una fecha?" text="Para una fecha" icon={CalendarSearch} variant="ghost" compact onPress={() => router.push('/disponibilidad')} />
       }
       footer={
         user?.role === 'ADMIN' ? (

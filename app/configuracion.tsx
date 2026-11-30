@@ -11,6 +11,7 @@ import { View, Text, Share, Pressable, Switch } from 'react-native';
 import {
   ArchiveRestore,
   Camera,
+  ChartColumn,
   Bell,
   ClipboardList,
   FileSpreadsheet,
@@ -208,6 +209,7 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
       </View>
 
       <ToolGroup title="Registro">
+        <ToolRow label="Resumen de la semana" detail="Qué salió, qué volvió, cobros y quién debe" icon={ChartColumn} onPress={() => router.push('/resumen')} />
         <ToolRow label="Auditoría" detail="Quién hizo cada cambio y cuándo" icon={ClipboardList} onPress={() => router.push('/historial')} />
         <ToolRow label="Copias y volver atrás" detail="Copia semanal automática" icon={ArchiveRestore} onPress={() => router.push('/copias')} last />
       </ToolGroup>
