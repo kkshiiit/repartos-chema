@@ -111,6 +111,7 @@ vi.mock('../src/components/PhotoImage', () => ({ PhotoImage: () => null }));
 vi.mock('../src/components/SmartCounter', () => ({ SmartCounter: () => null }));
 vi.mock('../src/components/LoadEditor', () => ({ LoadEditor: () => null }));
 vi.mock('../src/components/OperationForm', () => ({ OperationForm: () => null }));
+vi.mock('../src/components/CobroPanel', () => ({ CobroPanel: () => null, cobroResumen: () => '' }));
 vi.mock('../src/services/photoCache', () => ({ deleteLocalPhoto: vi.fn() }));
 vi.mock('../src/services/storageService', () => ({ selectPhoto: vi.fn() }));
 vi.mock('../src/services/links', () => ({ openLink: vi.fn() }));

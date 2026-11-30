@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { displayDate, serializeDateInput } from '../utils/dateInput';
 import { userError } from '../services/errors';
 import React, {
@@ -771,7 +772,13 @@ export function Screen({
   back = false,
   scroll = true,
   fab,
+  embedded = false,
+  aside,
 }: {
+  /** Columna derecha en pantallas anchas (tablet). */
+  aside?: React.ReactNode;
+  /** Panel dentro de otra pantalla (tablet): sin franja, sin flecha y sin márgenes de sistema. */
+  embedded?: boolean;
   title: string;
   subtitle?: string;
   children: React.ReactNode;
@@ -783,6 +790,7 @@ export function Screen({
   fab?: { label: string; icon: React.ComponentType<{ size: number; color: string }>; onPress: () => void };
 }) {
   const { C, s } = useUI();
+  const { mode: themeMode } = useTheme();
   const { session, error: authError } = useAuth(),
     inv = useInventory(),
     { width } = useWindowDimensions(),
@@ -798,7 +806,7 @@ export function Screen({
         : pending
           ? `${pending} por enviar`
           : 'Sincronizado';
-  const band = !back ? (
+  const band = !back && !embedded ? (
     <View style={{ backgroundColor: C.band, paddingTop: insets.top, borderBottomWidth: C.band === C.red ? 0 : 3, borderBottomColor: C.red }}>
       <View
         style={[
@@ -910,21 +918,33 @@ export function Screen({
       {!inv.ready ? <ActivityIndicator color={C.red} /> : children}
     </View>
   );
+  const content = scroll ? (
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: fab ? 96 : 30 }}>
+      {body}
+    </ScrollView>
+  ) : (
+    body
+  );
   return (
     <SafeAreaView
-      edges={back ? ['top', 'bottom', 'left', 'right'] : ['left', 'right']}
+      edges={embedded ? [] : back ? ['top', 'bottom', 'left', 'right'] : ['left', 'right']}
       style={{ flex: 1, backgroundColor: C.bg }}
     >
+      {/* La franja de arriba es oscura en Sol y en Noche: la hora y los íconos van en blanco.
+          En pantallas internas (sin franja) siguen el fondo de la app. */}
+      {embedded ? null : <StatusBar style={!back || themeMode === 'dark' ? 'light' : 'dark'} />}
       {band}
-      {scroll ? (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: fab ? 96 : 30 }}
-        >
-          {body}
-        </ScrollView>
+      {aside ? (
+        // Tablet: lista a la izquierda y detalle a la derecha (patrón de Gmail o Drive en pantalla grande).
+        <View style={{ flex: 1, flexDirection: 'row' }}>
+          <View style={{ width: 440, borderRightWidth: 1, borderColor: C.hairline }}>
+            {content}
+            {fab ? <Fab {...fab} /> : null}
+          </View>
+          <View style={{ flex: 1 }}>{aside}</View>
+        </View>
       ) : (
-        body
+        content
       )}
       {footer ? (
         <View
@@ -939,7 +959,7 @@ export function Screen({
           <View style={{ width: '100%', maxWidth: 1052, alignSelf: 'center' }}>{footer}</View>
         </View>
       ) : null}
-      {fab ? <Fab {...fab} /> : null}
+      {fab && !aside ? <Fab {...fab} /> : null}
     </SafeAreaView>
   );
 }

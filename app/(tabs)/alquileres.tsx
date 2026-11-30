@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { RentalDetail } from '../obra/[id]';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FlashListRef } from '@shopify/flash-list';
 import { Plus } from 'lucide-react-native';
@@ -65,6 +66,9 @@ function RentalList({ scope }: { scope: string }) {
   const [ready, setReady] = useState(!!recalled);
   const [viewError, setViewError] = useState(recalled?.error || '');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { query, status, zone } = view;
   const now = useBusinessClock();
   const today = businessDate(now);
@@ -179,6 +183,17 @@ function RentalList({ scope }: { scope: string }) {
       title="Alquileres"
       subtitle={`${workingDate} · ${filtered.length} ${filtered.length === 1 ? 'alquiler' : 'alquileres'}${zone !== 'TODAS' ? ` · ${zone}` : ''}`}
       scroll={false}
+      aside={
+        wide ? (
+          selectedId && state.obras.some((o) => o.id === selectedId) ? (
+            <RentalDetail key={selectedId} id={selectedId} embedded />
+          ) : (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+              <Empty title="Elegí un alquiler" detail="Su detalle aparece acá, sin perder la lista." />
+            </View>
+          )
+        ) : undefined
+      }
       fab={
         user?.role === 'ADMIN'
           ? { label: 'Nuevo', icon: Plus, onPress: () => router.push('/obra/nueva') }
@@ -297,6 +312,8 @@ function RentalList({ scope }: { scope: string }) {
                 obra={item.obra}
                 materials={state.materiales}
                 now={now}
+                onOpen={wide ? () => setSelectedId(item.obra.id) : undefined}
+                selected={wide && selectedId === item.obra.id}
                 first={rows[index - 1]?.kind === 'section'}
                 last={!rows[index + 1] || rows[index + 1]?.kind === 'section'}
               />

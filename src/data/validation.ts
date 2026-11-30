@@ -101,6 +101,7 @@ const snapshot = z.object({
       .passthrough(),
   ),
   responsables: z.array(z.string()),
+  ajustes: z.object({ fotoEntrega: z.boolean().optional() }).passthrough().optional(),
   notificaciones: z.array(
     z
       .object({

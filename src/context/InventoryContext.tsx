@@ -227,6 +227,8 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
       await store?.dismissRejected(id);
     },
     note: (accion, obraId) => dispatchSync({ type: 'NOTE', accion, obraId }),
+    record: (accion, data) =>
+      dispatchSync({ type: 'NOTE', accion, data, obraId: 'obraId' in data ? data.obraId : undefined }),
     importSnapshot: (snap, origen) => dispatchSync({ type: 'IMPORT_SNAPSHOT', origen, snapshot: snap }),
     backups: () => api.backupList(code),
     previewBackup: async (id) => {

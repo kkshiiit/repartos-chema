@@ -1,5 +1,27 @@
 # Registro de cambios
 
+## 1.4.0 — 30/11/2026
+
+**Nuevo**
+- **Cobros**: precio del alquiler, pagos (efectivo, transferencia u otro) y saldo. Se ve en el detalle, en la tarjeta («Debe $») y en el ticket.
+- **Avisar para mañana** (en Hoy): mensaje de WhatsApp listo para cada cliente con entrega o retiro al día siguiente; queda tildado para todo el equipo.
+- **¿Qué hay para una fecha?** (Depósito): disponibilidad de cada pieza contando lo que vuelve y lo que sale.
+- **Historial del cliente**: todos sus alquileres, saldo y faltantes.
+- **Resumen de la semana** (Más): entregas, retiros, roturas, pérdidas, cobrado y quién debe; se comparte por WhatsApp.
+- **Pedir foto al entregar** (Más, para todo el equipo): la entrega pide una foto antes de confirmar.
+- **Tablet**: lista y detalle lado a lado en Alquileres; Hoy en dos columnas.
+- La lista «Terminá de configurar» se puede cerrar con ✕ y no vuelve a aparecer.
+
+**Arreglos**
+- Entregar tarde ya no falla: si el retiro previsto ya pasó, la fecha arranca en hoy y avisa.
+- «Entregar» sin materiales cargados ahora dice «Preparar carga» y la abre.
+- Los alquileres sin fecha aparecen en Hoy («Sin fecha» → Poner fecha).
+- La fecha de retiro al entregar se elige con calendario.
+- «Terminá de configurar» se actualiza al volver a la pantalla.
+- En modo Sol, la hora y los íconos del teléfono se ven en blanco sobre la franja oscura.
+
+Compatibilidad: los teléfonos con la versión anterior siguen funcionando; ven los cobros y avisos sólo como líneas de la Auditoría hasta actualizar.
+
 ## 1.3.0 — 28/11/2026
 
 Rediseño completo de la interfaz, pensado para encontrar todo rápido y leerlo en la calle.

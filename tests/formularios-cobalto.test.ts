@@ -30,6 +30,8 @@ vi.mock('../src/context/InventoryContext', () => ({
   makeId: () => 'new_form',
   useInventory: () => ({ state: mocks.state, dispatch: mocks.dispatch }),
 }));
+vi.mock('../src/services/storageService', () => ({ selectPhoto: vi.fn() }));
+vi.mock('../src/components/PhotoImage', () => ({ PhotoImage: () => null }));
 vi.mock('../src/components/SmartCounter', () => ({
   SmartCounter: (props: object) => React.createElement('Counter', props),
 }));
