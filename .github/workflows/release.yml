@@ -73,24 +73,30 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check
 
-      - name: Compilar y verificar APK
-        run: npm run build:android
+      - name: Compilar y verificar APK (64 y 32 bits, firma propia)
+        run: |
+          if [ -z "$CHEMA_FIRMA_CLAVE" ]; then
+            echo "::error::Falta el secreto CHEMA_FIRMA_CLAVE en el entorno «publicacion». Ver docs/PUBLICAR.md."
+            exit 1
+          fi
+          npm run build:android
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
+          CHEMA_FIRMA_CLAVE: ${{ secrets.CHEMA_FIRMA_CLAVE }}
 
       - name: Preparar archivo y notas
         id: apk
         run: |
-          FILE="chema-andamios-${{ steps.version.outputs.version }}-arm64.apk"
-          cp android/app/build/outputs/apk/release/app-release.apk "$FILE"
-          SHA=$(sha256sum "$FILE" | cut -d' ' -f1)
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
-          node scripts/release-notes.mjs "${{ steps.version.outputs.version }}" "$SHA" > notas.md
+          V="${{ steps.version.outputs.version }}"
+          A64="dist-native/chema-andamios-$V-64bits.apk"
+          A32="dist-native/chema-andamios-$V-32bits.apk"
+          echo "files=$A64 $A32" >> "$GITHUB_OUTPUT"
+          node scripts/release-notes.mjs "$V" "$(sha256sum "$A64" | cut -d' ' -f1)" "$(sha256sum "$A32" | cut -d' ' -f1)" > notas.md
           cat notas.md
 
       - name: Crear Release
         run: |
-          gh release create "${{ steps.version.outputs.tag }}" "${{ steps.apk.outputs.file }}" \
+          gh release create "${{ steps.version.outputs.tag }}" ${{ steps.apk.outputs.files }} \
             --title "Chema Andamios ${{ steps.version.outputs.version }}" \
             --notes-file notas.md --target "${{ github.sha }}" --latest
         env:

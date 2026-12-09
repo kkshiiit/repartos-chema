@@ -28,6 +28,30 @@ const messages: Record<string, string> = {
   FOTO_INVALIDA: 'Una foto no se pudo enviar porque el archivo no es válido.',
 };
 
+async function photoFn(action: 'put' | 'get', code: string, id: string, data?: string): Promise<string | null> {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = setTimeout(() => controller?.abort(), 60000);
+  let response: Response;
+  try {
+    response = await fetch(`${SHARED_CONFIG.url}/functions/v1/c2-fotos`, {
+      method: 'POST',
+      headers: { apikey: SHARED_CONFIG.publicKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, code, id, ...(data ? { data } : {}) }),
+      signal: controller?.signal,
+    });
+  } catch {
+    throw new SyncError('Sin conexión. Los cambios quedan guardados en el teléfono.', 'offline');
+  } finally {
+    clearTimeout(timer);
+  }
+  const body = (await response.json().catch(() => null)) as { data?: string | null; error?: string } | null;
+  if (response.ok) return body?.data ?? null;
+  const code_ = body?.error || '';
+  if (code_ === 'EQUIPO_NO_ENCONTRADO') throw new SyncError(messages[code_]!, 'not-found');
+  if (code_ === 'FOTO_INVALIDA') throw new SyncError(messages[code_]!, 'invalid');
+  throw new SyncError('El servidor de fotos no respondió.', 'server');
+}
+
 export async function rpc<T>(name: string, body: Record<string, unknown>, timeoutMs = 20000): Promise<T> {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = setTimeout(() => controller?.abort(), timeoutMs);
@@ -129,10 +153,26 @@ export const api = {
   backupGet: (code: string, id: number) => rpc<unknown>('c2_backup_get', { p_code: code, p_id: id }, 60000),
   rotateCode: (code: string, newCode: string, pin?: string) =>
     rpc<{ ok: boolean }>('c2_rotate_code', { p_code: code, p_new_code: newCode, p_pin: pin || null }),
-  photoPut: (code: string, id: string, data: string) =>
-    rpc<boolean>('c2_photo_put', { p_code: code, p_id: id, p_data: data }, 60000),
-  photoGet: (code: string, id: string) =>
-    rpc<string | null>('c2_photo_get', { p_code: code, p_id: id }, 60000),
+  // Las fotos van a Storage (función c2-fotos). Si la función no responde, se usa la base como antes;
+  // al leer, las fotos viejas (o subidas por una versión anterior) siguen saliendo de la base.
+  photoPut: async (code: string, id: string, data: string) => {
+    try {
+      await photoFn('put', code, id, data);
+      return true;
+    } catch (e) {
+      if (e instanceof SyncError && e.kind !== 'server') throw e;
+      return rpc<boolean>('c2_photo_put', { p_code: code, p_id: id, p_data: data }, 60000);
+    }
+  },
+  photoGet: async (code: string, id: string) => {
+    try {
+      const stored = await photoFn('get', code, id);
+      if (stored) return stored;
+    } catch (e) {
+      if (e instanceof SyncError && e.kind === 'offline') throw e;
+    }
+    return rpc<string | null>('c2_photo_get', { p_code: code, p_id: id }, 60000);
+  },
 };
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

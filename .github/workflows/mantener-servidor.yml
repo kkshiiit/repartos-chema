@@ -1,40 +1,79 @@
 # Mantener el servidor activo: el plan gratis de Supabase pausa el proyecto tras 7 días sin uso.
-# Cada 3 días hace una consulta real a la base (buscar un equipo que no existe): no lee ni cambia datos.
-# Si el servidor no contesta como se espera, la ejecución falla y GitHub avisa por correo al dueño del repo.
+# 1. Todos los días hace una consulta real a la base (c2_ping): no lee ni cambia datos.
+#    Es diaria porque GitHub a veces se saltea ejecuciones programadas: así nunca pasan 7 días sin uso.
+# 2. Si el servidor no responde y está pausado, lo reactiva solo («Restore»), espera a que arranque y
+#    vuelve a probar. Para eso necesita el secreto SUPABASE_ACCESS_TOKEN (ver docs/PUBLICAR.md).
+# 3. Si igual falla, la ejecución queda en rojo y GitHub avisa por correo al dueño del repo.
 name: Mantener servidor activo
 
 on:
   schedule:
-    # 13:17 UTC = 10:17 en Argentina, cada 3 días.
-    - cron: '17 13 */3 * *'
+    # 13:17 UTC = 10:17 en Argentina, todos los días.
+    - cron: '17 13 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: mantener-servidor
+  cancel-in-progress: false
+
 jobs:
   ping:
-    name: Consultar la base
+    name: Consultar la base y reactivar si hace falta
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
+    env:
+      PROYECTO: lttfkynkhveomntejqhc
+      # Clave publicable (pública por diseño, la misma que lleva la app). No es un secreto.
+      URL: https://lttfkynkhveomntejqhc.supabase.co
+      KEY: sb_publishable_ks3tD0iqLwM5qhrodDxIKA_tLEbB7JN
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
       - name: Consultar la base de datos
-        env:
-          # Clave publicable (pública por diseño, la misma que lleva la app). No es un secreto.
-          URL: https://lttfkynkhveomntejqhc.supabase.co
-          KEY: sb_publishable_ks3tD0iqLwM5qhrodDxIKA_tLEbB7JN
+        id: ping
         run: |
+          vivo() {
+            r=$(curl -sS -m 30 -X POST "$URL/rest/v1/rpc/c2_ping" \
+              -H "apikey: $KEY" -H "content-type: application/json" -d '{}' || true)
+            echo "Respuesta: $r"
+            [ "$r" = '"ok"' ]
+          }
           for intento in 1 2 3; do
-            respuesta=$(curl -sS -m 30 -X POST "$URL/rest/v1/rpc/c2_join" \
-              -H "apikey: $KEY" -H "content-type: application/json" \
-              -d '{"p_code":"MANTENER-ACTIVO"}' || true)
-            echo "Respuesta: $respuesta"
-            # La base buscó el equipo y contestó que no existe: el servidor está vivo.
-            if echo "$respuesta" | grep -q 'EQUIPO_NO_ENCONTRADO'; then
-              echo "Servidor activo."
-              exit 0
-            fi
+            if vivo; then echo "Servidor activo."; echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
             sleep 20
           done
-          echo "::error::El servidor no respondió. Puede estar pausado: entrá a supabase.com y tocá «Restore»."
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+
+      - name: Reactivar el servidor si está pausado
+        if: steps.ping.outputs.ok != 'true'
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::El servidor no responde y no hay SUPABASE_ACCESS_TOKEN para reactivarlo solo. Entrá a supabase.com y tocá «Restore»."
+            exit 1
+          fi
+          api() { curl -sS -m 60 -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" "$@"; }
+          estado() { api "https://api.supabase.com/v1/projects/$PROYECTO" | jq -r '.status // "DESCONOCIDO"'; }
+          s=$(estado); echo "Estado: $s"
+          if [ "$s" = "INACTIVE" ] || [ "$s" = "PAUSED" ]; then
+            echo "::warning::El servidor estaba pausado. Reactivándolo."
+            api -X POST "https://api.supabase.com/v1/projects/$PROYECTO/restore" -d '{}' || true
+          fi
+          # Arrancar puede tardar varios minutos.
+          for i in $(seq 1 50); do
+            s=$(estado); echo "Estado: $s"
+            [ "$s" = "ACTIVE_HEALTHY" ] && break
+            sleep 30
+          done
+          for intento in 1 2 3 4 5; do
+            r=$(curl -sS -m 30 -X POST "$URL/rest/v1/rpc/c2_ping" -H "apikey: $KEY" -H "content-type: application/json" -d '{}' || true)
+            echo "Respuesta: $r"
+            if [ "$r" = '"ok"' ]; then
+              echo "::warning::Servidor reactivado y funcionando. Avisá al equipo que vuelve a sincronizar."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::No se pudo reactivar el servidor. Entrá a supabase.com y revisalo."
           exit 1

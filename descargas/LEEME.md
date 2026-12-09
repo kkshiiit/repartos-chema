@@ -1,23 +1,28 @@
 # Descargar Chema Andamios
 
-**[Ir a la descarga (GitHub Releases)](https://github.com/kkshiiit/repartos-chema/releases/latest)** — el repositorio es privado: iniciar sesión en GitHub.
+**[Ir a la descarga (GitHub Releases)](https://github.com/kkshiiit/repartos-chema/releases/latest)**
 
-Los APK se publican en **Releases**, no dentro del código, para que el repositorio no crezca 55 MB con cada versión.
+Los APK se publican en **Releases**, no dentro del código, para que el repositorio no crezca con cada versión.
 
-## Versión actual
+## ¿Cuál bajo?
 
-En la página de **Releases** está siempre la última versión con su APK (`chema-andamios-<versión>-arm64.apk`), las novedades y el **SHA-256** para verificar el archivo.
+| Archivo | Para quién |
+|---|---|
+| `chema-andamios-<versión>-64bits.apk` | **Casi todos los teléfonos** (los de 2017 en adelante). |
+| `chema-andamios-<versión>-32bits.apk` | Teléfonos viejos donde el de 64 bits no se instala. |
+
+Los dos piden **Android 7.0 o más nuevo**. En cada Release están las novedades y el **SHA-256** para verificar el archivo.
 
 | | |
 |---|---|
-| Paquete | `com.grupochema.repartos` · Android 7+ · ARM64 |
-| Firma | `fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c` (actualiza sin desinstalar) |
+| Paquete | `com.grupochema.repartos` |
+| Firma (desde 1.5.0) | `72f8966185eea6bc544dc2d918991990760ac021a1f82e21fd3e8bace02af0f4` |
 
 ## Instalar
 
-1. Abrir el APK en el teléfono y permitir la instalación desde esa app (navegador, WhatsApp o Archivos).
-2. Si ya está instalada: **Actualizar**. No desinstalar ni borrar datos.
-3. Primera persona: **Crear un equipo nuevo**. Resto: **Unirme a un equipo** con el código de Ajustes.
+1. **Sólo para pasar de 1.4.0 o anterior a 1.5.0:** verificá que arriba diga *Sincronizado*, desinstalá la app vieja e instalá la nueva. Al entrar con el código del equipo vuelve todo. Las versiones siguientes se instalan encima.
+2. Abrir el APK en el teléfono y permitir la instalación desde esa app (navegador, WhatsApp o Archivos).
+3. Primera persona: **Crear un equipo nuevo**. Resto: **Unirme a un equipo** con el código (Más → Compartir código).
 4. Elegir o escribir tu nombre.
 
 ## Publicar una versión nueva

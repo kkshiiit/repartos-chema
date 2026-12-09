@@ -32,7 +32,8 @@ Las advertencias del asesor de Supabase "función SECURITY DEFINER ejecutable po
 - Sólo HTTPS (tráfico en claro deshabilitado en release). Permisos: internet, ubicación (al ordenar el viaje), cámara/fotos (al documentar), vibración y avisos. Micrófono y superposición bloqueados.
 - Tickets y guía en PDF se generan con escape de HTML; los enlaces de WhatsApp se codifican.
 - Sin publicidad, analítica ni rastreadores.
-- **Firma del APK:** certificado SHA-256 `fac61745…3b9c`, el mismo de la app anterior (permite actualizar sin desinstalar). Es la clave de depuración estándar de React Native. Sirve para distribución interna por APK, **no para Play Store**: si en el futuro se publica en la tienda, crear una clave de publicación propia y guardarla fuera del repositorio.
+- **Firma del APK:** clave propia RSA 4096 (desde 1.5.0), certificado SHA-256 `72f89661…2af0f4`. Vive cifrada en `firma/chema-andamios.jks.enc`; la clave para descifrarla es el secreto `CHEMA_FIRMA_CLAVE` de GitHub. Ver [PUBLICAR.md](PUBLICAR.md).
+- **Fotos:** en Supabase Storage (bucket privado `fotos`), sólo accesibles mediante la función `c2-fotos` con el código del equipo. Las fotos anteriores siguen en la base y se leen igual.
 
 ## Repositorio
 

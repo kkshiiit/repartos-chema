@@ -1,4 +1,5 @@
 project_id = "repartos-chema"
-[functions.chema-api]
-# Enrollment uses a private single-use invitation. All other methods call Auth getUser explicitly.
+
+[functions.c2-fotos]
+# El acceso lo da el código del equipo (validado con c2_team), igual que las funciones c2_*.
 verify_jwt = false
