@@ -73,7 +73,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check
 
-      - name: Compilar y verificar APK (64 y 32 bits, firma propia)
+      - name: Compilar y verificar APK (64 y 32 bits en uno, firma propia)
         run: |
           if [ -z "$CHEMA_FIRMA_CLAVE" ]; then
             echo "::error::Falta el secreto CHEMA_FIRMA_CLAVE en el entorno «publicacion». Ver docs/PUBLICAR.md."
@@ -88,10 +88,9 @@ jobs:
         id: apk
         run: |
           V="${{ steps.version.outputs.version }}"
-          A64="dist-native/chema-andamios-$V-64bits.apk"
-          A32="dist-native/chema-andamios-$V-32bits.apk"
-          echo "files=$A64 $A32" >> "$GITHUB_OUTPUT"
-          node scripts/release-notes.mjs "$V" "$(sha256sum "$A64" | cut -d' ' -f1)" "$(sha256sum "$A32" | cut -d' ' -f1)" > notas.md
+          APK="dist-native/chema-andamios-$V.apk"
+          echo "files=$APK" >> "$GITHUB_OUTPUT"
+          node scripts/release-notes.mjs "$V" "$(sha256sum "$APK" | cut -d' ' -f1)" > notas.md
           cat notas.md
 
       - name: Crear Release

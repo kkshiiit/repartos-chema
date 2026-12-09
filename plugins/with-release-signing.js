@@ -1,4 +1,4 @@
-// Firma propia y dos APK por versión (64 bits y 32 bits).
+// Firma propia. Un solo APK con 64 y 32 bits (arm64-v8a + armeabi-v7a): cada teléfono usa el suyo.
 // La clave vive cifrada en firma/chema-andamios.jks.enc; scripts/build-android.mjs la descifra con el
 // secreto CHEMA_FIRMA_CLAVE y deja su ruta en CHEMA_KEYSTORE. Sin esa variable no se puede firmar.
 const { withAppBuildGradle } = require('expo/config-plugins');
@@ -13,16 +13,6 @@ const SIGNING = `
                 keyPassword System.getenv('CHEMA_FIRMA_CLAVE')
             }
         }`;
-const SPLITS = `
-    splits {
-        abi {
-            enable true
-            reset()
-            include 'arm64-v8a', 'armeabi-v7a'
-            universalApk false
-        }
-    }
-`;
 
 module.exports = function withReleaseSigning(config) {
   return withAppBuildGradle(config, (c) => {
@@ -34,7 +24,6 @@ module.exports = function withReleaseSigning(config) {
         /(release \{[^{}]*?)signingConfig signingConfigs\.debug/,
         '$1signingConfig signingConfigs.release',
       );
-      g = g.replace(/\n {4}buildTypes \{/, `${SPLITS}    buildTypes {`);
     }
     c.modResults.contents = g;
     return c;
