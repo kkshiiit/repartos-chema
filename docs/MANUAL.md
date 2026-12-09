@@ -41,6 +41,8 @@ La barra de abajo tiene 5 pestañas, como Mercado Libre o WhatsApp:
 En el detalle de un alquiler, arriba a la derecha: **lápiz** = editar · **tres puntos** = más acciones · **papelera** = borrar.
 
 **Más acciones (tres puntos):**
+- **Llevar más material**: el cliente pidió más piezas; salen del depósito y se suman a la obra.
+- **Retiro parcial**: retirás sólo una parte; lo demás sigue alquilado.
 - **Faltante o daño en obra**: algo se perdió o se rompió sin retirar todo.
 - **Pasar material a otra obra**: llevarlo directo, sin pasar por el depósito.
 - **Ubicación en el mapa**: con tu GPS (estando en la obra) o **pegando el enlace de Google Maps** que te mandaron por WhatsApp.

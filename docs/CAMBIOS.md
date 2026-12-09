@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.5.1 — 09/12/2026
+
+- **Llevar más material** a un alquiler ya entregado (⋮ en el alquiler): las piezas salen del depósito y se suman a la obra.
+- **Retiro parcial** (⋮ en el alquiler): se retira sólo una parte y lo demás sigue alquilado.
+- Ambas quedan en la Auditoría con quién lo hizo. **Actualizar todos los teléfonos** a esta versión: una versión anterior no entiende estos dos movimientos.
+- Se instala encima de la 1.5.0.
+
 ## 1.5.0 — 09/12/2026
 
 > **Esta vez hay que desinstalar la versión anterior e instalar la nueva** (una sola vez), porque la app ahora tiene firma propia. Antes, en cada teléfono, verificá que arriba diga **Sincronizado**: los datos están en el servidor y vuelven solos al entrar con el código del equipo.

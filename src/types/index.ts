@@ -152,6 +152,10 @@ export type Action =
     }
   | { type: 'RETIRE'; obraId: string; responsables: string[]; incidents: IncidentInput[] }
   | { type: 'REPORT'; obraId: string; incidents: IncidentInput[] }
+  /** Alquiler ya entregado: llevar más piezas (salen del depósito). */
+  | { type: 'ADD_TO_RENTAL'; obraId: string; items: { materialId: string; cantidad: number }[]; responsables: string[] }
+  /** Alquiler ya entregado: retirar sólo una parte; lo demás sigue alquilado. */
+  | { type: 'RETIRE_PARTIAL'; obraId: string; items: { materialId: string; cantidad: number }[]; responsables: string[] }
   | { type: 'RECOVER'; obraId: string; incidentId: string; cantidad: number; motivo: string }
   | { type: 'REENTER' | 'REACTIVATE'; obraId: string }
   | {

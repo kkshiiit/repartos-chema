@@ -358,7 +358,7 @@ export function ObraForm({ obra }: { obra?: ObraCard }) {
                   <LoadDraft items={items} onChange={setItems} />
                 ) : (
                   <>
-                    <Notice text="Este alquiler ya fue entregado o cerrado. La carga histórica se conserva." />
+                    <Notice text={obra?.estadoProceso === 'ENTREGADO' ? 'Este alquiler ya está entregado: la carga no se edita acá. Para sumar piezas o retirar sólo una parte, en el alquiler tocá ⋮ → «Llevar más material» o «Retiro parcial».' : 'Este alquiler ya fue cerrado. La carga histórica se conserva.'} />
                     {items.map((i) => (
                       <Text key={i.materialId} style={s.body}>
                         {i.cantidad} × {i.nombre} · {i.medida || 'Sin medida'}
