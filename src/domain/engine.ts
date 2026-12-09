@@ -396,6 +396,53 @@ export function applyOperation(current: AppState, op: Operation, now = new Date(
       summary = 'Confirmó el retiro';
       break;
     }
+    case 'ADD_TO_RENTAL': {
+      const o = getObra(a.obraId);
+      ensure(o.estadoProceso === 'ENTREGADO', 'Sólo se agrega material a un alquiler entregado.');
+      const names = drivers(a.responsables);
+      ensure(new Set(a.items.map((i) => i.materialId)).size === a.items.length, 'Un renglón por material.');
+      let total = 0;
+      for (const item of a.items) {
+        const n = quantity(item.cantidad, true);
+        const m = material(item.materialId);
+        ensure(m.cantidadGalpon >= n, `En el depósito hay ${m.cantidadGalpon} de ${m.nombre}. Ajustá la cantidad.`);
+        m.cantidadGalpon -= n;
+        m.cantidadEnObra += n;
+        o.saldosEnObra[m.id] = (o.saldosEnObra[m.id] || 0) + n;
+        const line = o.materialesCargados.find((x) => x.materialId === m.id);
+        if (line) line.cantidad += n;
+        else o.materialesCargados.push({ materialId: m.id, nombre: m.nombre, ...(m.medida ? { medida: m.medida } : {}), cantidad: n });
+        move(m.id, n, 'galpon', `obra:${o.id}`, 'Entrega adicional');
+        total += n;
+      }
+      o.entregadoPor = [...new Set([...(o.entregadoPor || []), ...names])];
+      summary = `Llevó más material (${total} piezas)`;
+      break;
+    }
+    case 'RETIRE_PARTIAL': {
+      const o = getObra(a.obraId);
+      ensure(o.estadoProceso === 'ENTREGADO', 'Sólo se retira de un alquiler entregado.');
+      const names = drivers(a.responsables);
+      ensure(new Set(a.items.map((i) => i.materialId)).size === a.items.length, 'Un renglón por material.');
+      let total = 0;
+      for (const item of a.items) {
+        const n = quantity(item.cantidad, true);
+        const m = material(item.materialId);
+        ensure((o.saldosEnObra[m.id] || 0) >= n, `En la obra hay ${o.saldosEnObra[m.id] || 0} de ${m.nombre}.`);
+        o.saldosEnObra[m.id]! -= n;
+        m.cantidadEnObra -= n;
+        m.cantidadGalpon += n;
+        move(m.id, n, `obra:${o.id}`, 'galpon', 'Retiro parcial');
+        total += n;
+      }
+      ensure(
+        Object.values(o.saldosEnObra).some((n) => n > 0),
+        'Eso es todo lo que hay en la obra: usá «Registrar retiro» para cerrarlo.',
+      );
+      o.retiradoPor = [...new Set([...(o.retiradoPor || []), ...names])];
+      summary = `Retiro parcial (${total} piezas)`;
+      break;
+    }
     case 'REPORT': {
       const o = getObra(a.obraId);
       ensure(o.estadoProceso === 'ENTREGADO', 'Registra faltantes en una obra entregada.');

@@ -80,6 +80,16 @@ export const actionSchema = z.discriminatedUnion('type', [
   z
     .object({ type: z.literal('REPORT'), obraId: id, incidents: z.array(incident).max(100) })
     .strict(),
+  ...(['ADD_TO_RENTAL', 'RETIRE_PARTIAL'] as const).map((type) =>
+    z
+      .object({
+        type: z.literal(type),
+        obraId: id,
+        items: z.array(z.object({ materialId: id, cantidad: quantity }).strict()).min(1).max(100),
+        responsables,
+      })
+      .strict(),
+  ),
   z
     .object({
       type: z.literal('RECOVER'),

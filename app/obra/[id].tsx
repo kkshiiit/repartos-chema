@@ -25,9 +25,12 @@ import {
   PackageCheck,
   RotateCcw,
   Trash2,
+  PackagePlus,
+  PackageMinus,
 } from 'lucide-react-native';
 import { coordsFromText } from '../../src/utils/coords';
 import { CobroPanel, cobroResumen } from '../../src/components/CobroPanel';
+import { RentalChangeForm } from '../../src/components/RentalChangeForm';
 import { pesos, saldo } from '../../src/domain/extras';
 import { alquileresDelCliente, resumenCliente } from '../../src/domain/insights';
 import type { ObraCard } from '../../src/types';
@@ -517,6 +520,8 @@ export function RentalDetail({ id, accion, embedded = false }: { id: string; acc
             retiro: 'Registrar retiro',
             faltante: 'Faltante o daño en obra',
             transferencia: 'Pasar material a otra obra',
+            mas: 'Llevar más material',
+            parcial: 'Retiro parcial',
             recuperar: 'Devolver al depósito',
             ubicacion: 'Ubicación del alquiler',
           }[modal] || 'Operación'
@@ -535,6 +540,18 @@ export function RentalDetail({ id, accion, embedded = false }: { id: string; acc
             <ToolGroup>
               {o.estadoProceso === 'ENTREGADO' ? (
                 <>
+                  <ToolRow
+                    label="Llevar más material"
+                    detail="Nos pidieron más piezas para esta obra"
+                    icon={PackagePlus}
+                    onPress={() => setModal('mas')}
+                  />
+                  <ToolRow
+                    label="Retiro parcial"
+                    detail="Retirar una parte; lo demás sigue alquilado"
+                    icon={PackageMinus}
+                    onPress={() => setModal('parcial')}
+                  />
                   <ToolRow
                     label="Faltante o daño en obra"
                     detail="Algo se perdió o se rompió sin retirar todo"
@@ -609,6 +626,9 @@ export function RentalDetail({ id, accion, embedded = false }: { id: string; acc
               />
             </ToolGroup>
           </>
+        ) : null}
+        {modal === 'mas' || modal === 'parcial' ? (
+          <RentalChangeForm obra={o} mode={modal} onDone={() => setModal('')} />
         ) : null}
         {modal === 'carga' ? <LoadEditor obra={o} onDone={() => setModal('')} /> : null}
         {['entrega', 'retiro', 'faltante', 'transferencia'].includes(modal) ? (

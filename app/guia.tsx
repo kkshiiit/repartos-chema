@@ -134,6 +134,8 @@ const SECTIONS: Section[] = [
     icon: MoreVertical,
     summary: 'Lo que no se hace todos los días, con una explicación en cada opción.',
     steps: [
+      'Llevar más material: el cliente pidió más piezas; salen del depósito y se suman a la obra.',
+      'Retiro parcial: retirás sólo una parte; lo demás sigue alquilado.',
       'Faltante o daño en obra: algo se perdió o rompió sin retirar todo.',
       'Pasar material a otra obra: directo, sin pasar por el depósito.',
       'Ubicación en el mapa: con tu GPS estando en la obra, o pegando el enlace de Google Maps que te mandaron por WhatsApp.',
