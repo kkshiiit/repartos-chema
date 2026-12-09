@@ -42,7 +42,9 @@ Después, en la app: **Más → Exportar e importar copia → Elegir copia**.
 
 ## Servidor siempre activo
 
-**Mantener servidor activo** consulta la base todos los días (`c2_ping`). Si falla, GitHub manda un mail: entrá a supabase.com y tocá **Restore** en el proyecto.
+**Mantener servidor activo** consulta la base todos los días (`c2_ping`). Si el servidor está pausado, **lo reactiva solo**, espera a que arranque y vuelve a probar. Si no puede, GitHub manda un mail.
+
+Para que pueda reactivarlo necesita el secreto `SUPABASE_ACCESS_TOKEN` (*Settings → Secrets and variables → Actions → New repository secret*). Crealo en supabase.com → tu perfil → **Access Tokens** → **Generate new token**, con un nombre como «GitHub mantener servidor». Ese token da acceso a tu cuenta de Supabase: no lo uses para otra cosa y, si se filtra, revocalo y creá otro.
 
 ## Revisión automática
 
