@@ -1,4 +1,4 @@
-// Compila los APK de Chema Andamios (64 bits y 32 bits) y verifica paquete, versión y firma.
+// Compila el APK de Chema Andamios (uno solo, con 64 y 32 bits) y verifica paquete, versión y firma.
 // Requiere JDK 21 (+ JDK 17 para plugins de Gradle), ANDROID_HOME con SDK 36, build-tools 36.0.0,
 // NDK 27.1.12297006, CMake 3.22.1 y el secreto CHEMA_FIRMA_CLAVE (ver docs/PUBLICAR.md).
 import { spawnSync } from 'node:child_process';
@@ -43,18 +43,15 @@ const tools = join(sdk, 'build-tools/36.0.0');
 const dir = join(root, 'android/app/build/outputs/apk/release');
 const dist = join(root, 'dist-native');
 mkdirSync(dist, { recursive: true });
-for (const [abi, name] of [
-  ['arm64-v8a', '64bits'],
-  ['armeabi-v7a', '32bits'],
-]) {
-  const apk = join(dir, `app-${abi}-release.apk`);
-  const certs = out(join(tools, 'apksigner'), ['verify', '--print-certs', apk]);
-  const badging = out(join(tools, 'aapt2'), ['dump', 'badging', apk]);
-  if (!certs.includes(EXPECTED_CERT)) throw new Error(`La firma del APK ${abi} no es la de la app.`);
-  if (!badging.includes(`name='${app.android.package}'`) || !badging.includes(`versionName='${app.version}'`))
-    throw new Error(`Paquete o versión inesperados en el APK ${abi}.`);
-  const target = join(dist, `chema-andamios-${app.version}-${name}.apk`);
-  copyFileSync(apk, target);
-  console.log(`APK verificado: ${target}`);
-}
+const apk = join(dir, 'app-release.apk');
+const certs = out(join(tools, 'apksigner'), ['verify', '--print-certs', apk]);
+const badging = out(join(tools, 'aapt2'), ['dump', 'badging', apk]);
+if (!certs.includes(EXPECTED_CERT)) throw new Error('La firma del APK no es la de la app.');
+if (!badging.includes(`name='${app.android.package}'`) || !badging.includes(`versionName='${app.version}'`))
+  throw new Error('Paquete o versión inesperados en el APK.');
+if (!badging.includes("native-code: 'arm64-v8a' 'armeabi-v7a'"))
+  throw new Error('El APK no trae las dos arquitecturas (64 y 32 bits).');
+const target = join(dist, `chema-andamios-${app.version}.apk`);
+copyFileSync(apk, target);
+console.log(`APK verificado: ${target}`);
 console.log(`${app.android.package} ${app.version} (code ${app.android.versionCode})`);

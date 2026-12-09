@@ -7,7 +7,7 @@ Las versiones se publican con una acción de GitHub (**Publicar versión**): com
 1. Se prepara la versión (código, `app.json` con la versión nueva y `docs/CAMBIOS.md`) y se fusiona a `main`.
 2. Se inicia **Publicar versión** (lo hace Claude, o vos desde *Actions → Publicar versión → Run workflow*).
 3. GitHub te avisa por mail y en la app de GitHub: **"Review pending deployments"** → tildar **publicacion** → **Approve and deploy**.
-4. En unos 20 minutos aparece el Release `vX.Y.Z` con **dos APK** (`64bits` para casi todos los teléfonos y `32bits` para teléfonos viejos), sus notas y sus SHA-256. Ambos piden Android 7.0 o más nuevo.
+4. En unos 20 minutos aparece el Release `vX.Y.Z` con **un solo APK** para todos los teléfonos (64 y 32 bits), sus notas y su SHA-256. Pide Android 7.0 o más nuevo.
 
 Si la versión de `app.json` ya está publicada, la acción se detiene sin tocar nada.
 

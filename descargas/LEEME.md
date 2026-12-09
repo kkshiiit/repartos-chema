@@ -4,14 +4,9 @@
 
 Los APK se publican en **Releases**, no dentro del código, para que el repositorio no crezca con cada versión.
 
-## ¿Cuál bajo?
+## Qué bajar
 
-| Archivo | Para quién |
-|---|---|
-| `chema-andamios-<versión>-64bits.apk` | **Casi todos los teléfonos** (los de 2017 en adelante). |
-| `chema-andamios-<versión>-32bits.apk` | Teléfonos viejos donde el de 64 bits no se instala. |
-
-Los dos piden **Android 7.0 o más nuevo**. En cada Release están las novedades y el **SHA-256** para verificar el archivo.
+Un solo archivo para todos los teléfonos: `chema-andamios-<versión>.apk`. Trae la app para teléfonos de 64 y de 32 bits y cada uno usa la suya. Pide **Android 7.0 o más nuevo**. En cada Release están las novedades y el **SHA-256** para verificar el archivo.
 
 | | |
 |---|---|
