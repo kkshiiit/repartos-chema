@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 1.5.0 — 09/12/2026
+
+> **Esta vez hay que desinstalar la versión anterior e instalar la nueva** (una sola vez), porque la app ahora tiene firma propia. Antes, en cada teléfono, verificá que arriba diga **Sincronizado**: los datos están en el servidor y vuelven solos al entrar con el código del equipo.
+
+- **Firma propia:** nadie más puede fabricar una «actualización» de la app.
+- **Dos APK:** `64bits` (casi todos los teléfonos) y `32bits` (teléfonos viejos). Ambos desde Android 7.0.
+- **Fotos fuera de la base de datos** (Supabase Storage): la base ya no se llena con fotos. Las fotos anteriores se siguen viendo.
+- **Copia externa semanal y cifrada** en GitHub, en el mismo formato de «Exportar copia».
+- **Servidor siempre activo:** la consulta pasa a ser diaria (el 5/12 el servidor llegó a pausarse porque GitHub se salteó una ejecución).
+
 ## 1.4.0 — 30/11/2026
 
 **Nuevo**

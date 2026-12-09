@@ -1,0 +1,62 @@
+# Copia semanal fuera de Supabase: si se pierde el proyecto, los datos siguen acá.
+# Queda como archivo cifrado en esta ejecución de Actions (se conserva 90 días).
+# Necesita dos secretos del repositorio: CHEMA_CODIGO (código del equipo) y CHEMA_COPIA_CLAVE (para cifrar).
+# Restaurar: ver docs/PUBLICAR.md → «Copia externa».
+name: Copia externa semanal
+
+on:
+  schedule:
+    # Lunes 06:41 UTC = 03:41 en Argentina.
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copia:
+    name: Bajar, cifrar y guardar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Revisar secretos
+        id: listo
+        env:
+          CODIGO: ${{ secrets.CHEMA_CODIGO }}
+          CLAVE: ${{ secrets.CHEMA_COPIA_CLAVE }}
+        run: |
+          if [ -z "$CODIGO" ] || [ -z "$CLAVE" ]; then
+            echo "::warning::Faltan los secretos CHEMA_CODIGO y CHEMA_COPIA_CLAVE. Ver docs/PUBLICAR.md."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.listo.outputs.ok == 'true'
+      - uses: actions/setup-node@v5
+        if: steps.listo.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.listo.outputs.ok == 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Armar la copia
+        if: steps.listo.outputs.ok == 'true'
+        env:
+          CHEMA_CODIGO: ${{ secrets.CHEMA_CODIGO }}
+        run: npx --yes tsx@4.20.3 scripts/copia-externa.ts "$RUNNER_TEMP/copia.json"
+      - name: Cifrar
+        if: steps.listo.outputs.ok == 'true'
+        env:
+          CLAVE: ${{ secrets.CHEMA_COPIA_CLAVE }}
+        run: |
+          mkdir -p salida
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/copia.json" \
+            -out "salida/chema-copia-$(date -u +%Y-%m-%d).json.enc" -pass env:CLAVE
+          rm -f "$RUNNER_TEMP/copia.json"
+      - uses: actions/upload-artifact@v4
+        if: steps.listo.outputs.ok == 'true'
+        with:
+          name: copia-cifrada
+          path: salida/
+          retention-days: 90

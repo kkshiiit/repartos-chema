@@ -1,12 +1,13 @@
 # Mantener el servidor activo: el plan gratis de Supabase pausa el proyecto tras 7 días sin uso.
-# Cada 3 días hace una consulta real a la base (buscar un equipo que no existe): no lee ni cambia datos.
+# Todos los días hace una consulta real a la base (c2_ping): no lee ni cambia datos.
+# Es diaria porque GitHub a veces se saltea ejecuciones programadas: así nunca pasan 7 días sin uso.
 # Si el servidor no contesta como se espera, la ejecución falla y GitHub avisa por correo al dueño del repo.
 name: Mantener servidor activo
 
 on:
   schedule:
-    # 13:17 UTC = 10:17 en Argentina, cada 3 días.
-    - cron: '17 13 */3 * *'
+    # 13:17 UTC = 10:17 en Argentina, todos los días.
+    - cron: '17 13 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,12 +26,10 @@ jobs:
           KEY: sb_publishable_ks3tD0iqLwM5qhrodDxIKA_tLEbB7JN
         run: |
           for intento in 1 2 3; do
-            respuesta=$(curl -sS -m 30 -X POST "$URL/rest/v1/rpc/c2_join" \
-              -H "apikey: $KEY" -H "content-type: application/json" \
-              -d '{"p_code":"MANTENER-ACTIVO"}' || true)
+            respuesta=$(curl -sS -m 30 -X POST "$URL/rest/v1/rpc/c2_ping" \
+              -H "apikey: $KEY" -H "content-type: application/json" -d '{}' || true)
             echo "Respuesta: $respuesta"
-            # La base buscó el equipo y contestó que no existe: el servidor está vivo.
-            if echo "$respuesta" | grep -q 'EQUIPO_NO_ENCONTRADO'; then
+            if [ "$respuesta" = '"ok"' ]; then
               echo "Servidor activo."
               exit 0
             fi
