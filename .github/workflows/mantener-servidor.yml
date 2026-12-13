@@ -1,6 +1,7 @@
 # Mantener el servidor activo: el plan gratis de Supabase pausa el proyecto tras 7 días sin uso.
-# 1. Todos los días hace una consulta real a la base (c2_ping): no lee ni cambia datos.
-#    Es diaria porque GitHub a veces se saltea ejecuciones programadas: así nunca pasan 7 días sin uso.
+# 1. Cada 4 horas hace una consulta real a la base (c2_ping): no lee ni cambia datos.
+#    Supabase pide varias consultas por día para no pausar, y GitHub a veces atrasa o saltea
+#    ejecuciones programadas: con 6 por día siempre llegan varias.
 # 2. Si el servidor no responde y está pausado, lo reactiva solo («Restore»), espera a que arranque y
 #    vuelve a probar. Para eso necesita el secreto SUPABASE_ACCESS_TOKEN (ver docs/PUBLICAR.md).
 # 3. Si igual falla, la ejecución queda en rojo y GitHub avisa por correo al dueño del repo.
@@ -8,8 +9,8 @@ name: Mantener servidor activo
 
 on:
   schedule:
-    # 13:17 UTC = 10:17 en Argentina, todos los días.
-    - cron: '17 13 * * *'
+    # Cada 4 horas, a los 17 minutos (01:17, 05:17, 09:17, 13:17, 17:17 y 21:17 UTC).
+    - cron: '17 */4 * * *'
   workflow_dispatch:
 
 permissions:
