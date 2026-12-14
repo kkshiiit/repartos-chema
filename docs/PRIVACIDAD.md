@@ -46,7 +46,7 @@ Mientras el equipo exista. Las copias de seguridad del servidor se renuevan (se 
 
 ## Borrar los datos
 
-- **Desde la app:** el responsable del equipo puede sacar personas de la lista o empezar de cero (con su PIN). «Salir del equipo» borra los datos guardados en ese teléfono.
+- **Desde la app:** el responsable del equipo puede sacar personas de la lista o empezar de cero (con su PIN). «Salir del equipo» desvincula ese teléfono, pero no borra datos: siguen en el servidor y en los demás teléfonos. Los datos guardados en un teléfono se borran al desinstalar la app.
 - **Borrar todo el equipo:** escribí a [CORREO DE CONTACTO] desde el correo del responsable, con el nombre del equipo. Se borran del servidor los datos, las fotos y las copias del equipo dentro de los 30 días y se confirma por correo.
 
 ## Menores
