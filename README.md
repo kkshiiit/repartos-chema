@@ -79,7 +79,7 @@
 1. Bajá `chema-andamios-<versión>.apk` de la [última versión](https://github.com/kkshiiit/repartos-chema/releases/latest). Sirve para todos los teléfonos con **Android 7.0 o más nuevo**.
 2. Abrilo en el teléfono y permití la instalación desde esa app (navegador, WhatsApp o Archivos).
 3. **Google Play Protect puede avisar** que la app es desconocida, porque todavía no está en Play Store. Tocá "Más detalles" y "Instalar de todas formas".
-4. Entrá al equipo con el código y elegí tu nombre.
+4. La primera persona toca **Crear un equipo nuevo**. El resto toca **Unirme a un equipo** y pone el código (Más → Compartir código). Después cada uno elige su nombre.
 
 Para pasar de la 1.4.0 o anterior, y para verificar el archivo con su SHA-256, mirá [descargas/LEEME.md](descargas/LEEME.md).
 
