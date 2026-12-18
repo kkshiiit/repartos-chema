@@ -15,6 +15,7 @@
     "preview": "node scripts/serve.mjs",
     "test:ui": "playwright test",
     "build:android": "node scripts/build-android.mjs",
+    "build:aab": "node scripts/build-android.mjs --aab",
     "qa:cleanup": "node scripts/qa-cleanup.mjs",
     "format": "prettier --write app src tests scripts \"*.json\" \"*.md\" \"*.ts\" \"*.mts\" \"*.js\""
   },

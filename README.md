@@ -26,7 +26,8 @@
   <a href="docs/ARQUITECTURA.md">Arquitectura</a> ·
   <a href="docs/SEGURIDAD.md">Seguridad</a> ·
   <a href="docs/CAMBIOS.md">Cambios</a> ·
-  <a href="docs/PUBLICAR.md">Publicar</a>
+  <a href="docs/PUBLICAR.md">Publicar</a> ·
+  <a href="docs/PRIVACIDAD.md">Privacidad</a>
 </p>
 
 ---

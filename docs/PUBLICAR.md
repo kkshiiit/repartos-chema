@@ -50,6 +50,10 @@ Para que pueda reactivarlo necesita el secreto `SUPABASE_ACCESS_TOKEN` (*Setting
 
 La acción **Revisión** corre tipos, lint y pruebas en cada pull request y en cada cambio de `main`. Si algo falla, aparece una ✗ roja en el pull request.
 
+## Google Play (para más adelante)
+
+Todo lo necesario para subir la app a Google Play está en [google-play/README.md](google-play/README.md): el paquete `.aab` (acción **Paquete para Google Play** o `npm run build:aab`), la ficha, la política de privacidad y las respuestas de la consola. Publicar sigue siendo decisión del responsable.
+
 ## Costo
 
 Gratis dentro del plan de GitHub (2.000 minutos por mes en repositorios privados). Cada publicación usa unos 20–25 minutos y cada revisión unos 3.

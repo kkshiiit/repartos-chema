@@ -1,0 +1,78 @@
+# Paquete para Google Play: compila el .aab firmado con la clave de la app y lo deja para descargar.
+# No publica nada ni crea un Release. Se inicia a mano y espera la aprobación del responsable en
+# el entorno "publicacion". Ver docs/google-play/README.md.
+name: Paquete para Google Play
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: google-play
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    name: Compilar .aab para Google Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: publicacion
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Versión de la app
+        id: version
+        run: echo "version=$(node -p "require('./app.json').expo.version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+
+      - name: Componentes de Android (SDK 36, NDK, CMake)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1" > /dev/null
+
+      - name: JDK 17 visible para Gradle
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_21_X64" >> ~/.gradle/gradle.properties
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+
+      - name: Compilar y verificar .aab (firma propia)
+        run: |
+          if [ -z "$CHEMA_FIRMA_CLAVE" ]; then
+            echo "::error::Falta el secreto CHEMA_FIRMA_CLAVE en el entorno «publicacion». Ver docs/PUBLICAR.md."
+            exit 1
+          fi
+          npm run build:aab
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
+          CHEMA_FIRMA_CLAVE: ${{ secrets.CHEMA_FIRMA_CLAVE }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chema-andamios-${{ steps.version.outputs.version }}-google-play
+          path: dist-native/chema-andamios-${{ steps.version.outputs.version }}.aab
+          retention-days: 30
+          if-no-files-found: error
