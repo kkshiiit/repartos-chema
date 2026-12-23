@@ -42,9 +42,6 @@ jobs:
       - run: npm run build:web
       - name: Revisión de las leyes de UX (ver docs/LEYES-UX.md)
         run: npm run test:ux -- revision-ux
-      - name: Hoja de capturas en el registro (temporal)
-        if: always()
-        run: echo "HOJA-INICIO"; base64 -w0 revision-ux/hoja.jpg; echo; echo "HOJA-FIN"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
