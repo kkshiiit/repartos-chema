@@ -63,7 +63,7 @@ const REVISAR = MIN => {
     if (!visible(el)) continue;
     let t = el;
     // Una casilla o un botón de radio se toca por su etiqueta entera.
-    if (el.matches('input[type=checkbox], input[type=radio]')) t = el.closest('label') || (el.id && document.querySelector('label[for="' + el.id + '"]')) || el;
+    if (el.matches('input[type=checkbox], input[type=radio]')) t = el.closest('label') || (el.id && document.querySelector('label[for="' + el.id + '"]')) || (el.parentElement && el.parentElement.closest('[role=switch], [role=checkbox], [role=button]')) || el;
     if (visto.has(t)) continue;
     visto.add(t);
     const r = t.getBoundingClientRect();

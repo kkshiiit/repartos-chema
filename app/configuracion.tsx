@@ -393,8 +393,24 @@ function PhotoRule() {
   const { state, record } = useInventory();
   const on = !!ajustesDe(state).fotoEntrega;
   const [busy, setBusy] = useState(false);
+  const cambiar = async (value: boolean) => {
+    setBusy(true);
+    try {
+      await record?.(value ? 'Activó «pedir foto al entregar» para el equipo' : 'Desactivó «pedir foto al entregar»', { kind: 'AJUSTE', fotoEntrega: value });
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Ley de Fitts: se toca toda la fila, no solo el interruptor chiquito.
   return (
-    <View style={[s.row, { gap: 12, minHeight: 64, paddingVertical: 12 }]}>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Pedir foto al entregar"
+      accessibilityState={{ checked: on, disabled: busy || !record }}
+      disabled={busy || !record}
+      onPress={() => void cambiar(!on)}
+      style={[s.row, { gap: 12, minHeight: 64, paddingVertical: 12 }]}
+    >
       <Camera size={22} color={C.accent} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[s.body, { fontFamily: fonts.medium }]}>Pedir foto al entregar</Text>
@@ -405,15 +421,8 @@ function PhotoRule() {
         value={on}
         disabled={busy || !record}
         trackColor={{ false: C.line, true: C.primary }}
-        onValueChange={async (value) => {
-          setBusy(true);
-          try {
-            await record?.(value ? 'Activó «pedir foto al entregar» para el equipo' : 'Desactivó «pedir foto al entregar»', { kind: 'AJUSTE', fotoEntrega: value });
-          } finally {
-            setBusy(false);
-          }
-        }}
+        onValueChange={(value) => void cambiar(value)}
       />
-    </View>
+    </Pressable>
   );
 }

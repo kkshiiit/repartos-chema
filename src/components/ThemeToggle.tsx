@@ -27,11 +27,11 @@ export function ThemeToggle({ tone = 'surface' }: { tone?: 'surface' | 'band' })
       accessibilityLabel={mode === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
       onPress={toggle}
       style={({ pressed }) => ({
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: 22,
+        borderRadius: 24,
         backgroundColor: pressed ? (tone === 'band' ? '#FFFFFF2E' : colors.panel2) : 'transparent',
       })}
     >
