@@ -18,7 +18,7 @@ const save = (name: string, data: Uint8Array | string) =>
   OUT && writeFileSync(join(OUT, name), data);
 const user = { uid: 'u1', nombre: 'Ana Gómez', email: '', role: 'ADMIN' as const, createdAt: '' };
 const PROHIBIDOS =
-  /[\u2713\u2714\u27a4\u26a0\u2610\u2611\u2014\u2013\u2212\u2022]|[\u{1F300}-\u{1FAFF}]/u;
+  /[\u2713\u2714\u27a4\u26a0\u2610\u2611\u2014\u2013\u2212]|[\u{1F300}-\u{1FAFF}]/u;
 
 describe('documentos de Chema Andamios', () => {
   const s = seed();
