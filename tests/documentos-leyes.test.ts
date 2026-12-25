@@ -60,6 +60,8 @@ describe('documentos de Chema Andamios', () => {
       }
     });
     expect(fechas).toBeGreaterThan(0);
+    // La columna Fecha mide lo justo para dd/mm/aaaa (no se agranda y achica la impresión).
+    expect(ws.getColumn(7).width).toBeLessThanOrEqual(16);
     const r = wb.getWorksheet('Resumen')!;
     let formulas = 0;
     r.eachRow((row) => row.eachCell((c) => c.formula && formulas++));

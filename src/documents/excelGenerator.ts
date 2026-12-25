@@ -110,7 +110,8 @@ export async function generateExcel(obras: ObraCard[], Workbook: typeof ExcelJS.
   sheet.columns.forEach((col, index) => {
     let max = [20, 30, 15, 34, 26, 25, 14][index] || 15;
     col.eachCell?.({ includeEmpty: false }, (cell, row) => {
-      if (row > 1)
+      // Las fechas se miden como se ven (dd/mm/aaaa), no por el texto largo del objeto Date.
+      if (row > 1 && !(cell.value instanceof Date))
         max = Math.max(
           max,
           ...String(cell.value || '')
