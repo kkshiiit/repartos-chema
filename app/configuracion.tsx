@@ -523,8 +523,9 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
               guardan en el servidor del equipo y solo los ven los teléfonos con el código.
             </Text>
             <Text style={s.body}>
-              La ubicación se guarda solo si tocás «Usar mi GPS» en una obra. La del viaje del día
-              queda en este teléfono. Las fotos se guardan sin los datos ocultos de ubicación.
+              La ubicación de una obra se guarda solo si alguien la carga: con «Usar mi GPS», un
+              link de Google Maps o coordenadas. La del viaje del día queda en este teléfono. Las
+              fotos se guardan sin los datos ocultos de ubicación.
             </Text>
             <Text style={s.body}>
               No hay publicidad, estadísticas ni rastreadores, y no se venden datos.
