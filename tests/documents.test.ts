@@ -12,7 +12,7 @@ it('genera un XLSX institucional válido y un DOCX real', async () => {
   const read = new ExcelJS.Workbook();
   await read.xlsx.load(excel);
   const sheet = read.getWorksheet('Logística')!;
-  expect(sheet.getCell('A1').value).toBe('REPORTE LOGÍSTICO - GRUPO CHEMA CONSTRUCCIONES');
+  expect(sheet.getCell('A1').value).toBe('Reporte logístico · Grupo Chema Construcciones');
   expect(sheet.rowCount).toBe(obras.length + 2);
   expect(sheet.getCell('A1').font.size).toBe(14);
   expect(sheet.autoFilter).toBeTruthy();

@@ -145,12 +145,14 @@ describe('consultas con retiro histórico inválido', () => {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(bytes.buffer as ArrayBuffer);
     const sheet = workbook.getWorksheet('Logística')!;
-    expect(sheet.getCell('A1').value).toBe('REPORTE LOGÍSTICO - GRUPO CHEMA CONSTRUCCIONES');
+    expect(sheet.getCell('A1').value).toBe('Reporte logístico · Grupo Chema Construcciones');
     expect(sheet.rowCount).toBe(6);
     for (let row = 3; row <= 6; row++) {
       expect(sheet.getCell(`C${row}`).value).toBe('Sin fecha de retiro');
       expect(sheet.getCell(`C${row}`).fill).toMatchObject({ fgColor: { argb: 'FFE2E8F0' } });
-      expect(sheet.getCell(`G${row}`).value).toBe(items[row - 3]!.fechaEntrega);
+      // La fecha de entrega se guarda como fecha de verdad (docs/LEYES-DOCUMENTOS.md) y se muestra dd/mm/aaaa.
+      expect((sheet.getCell(`G${row}`).value as Date).toISOString().slice(0, 10)).toBe(items[row - 3]!.fechaEntrega);
+      expect(sheet.getCell(`G${row}`).numFmt).toBe('dd/mm/yyyy');
     }
     expect(JSON.stringify(items)).toBe(before);
   });
@@ -163,7 +165,7 @@ describe('consultas con retiro histórico inválido', () => {
       const archive = await JSZip.loadAsync(bytes);
       const document = await archive.file('word/document.xml')!.async('string');
       expect(document).toContain('GRUPO CHEMA');
-      expect(document).toContain('REMITO DE MATERIALES');
+      expect(document).toContain('Remito de materiales');
       expect(document).toContain('Retiro estimado: Sin fecha de retiro');
       expect(document).not.toMatch(/undefined|null|2026-02-30|2026-03-02/);
       expect(document).toContain(
