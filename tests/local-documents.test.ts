@@ -10,5 +10,5 @@ it('generador usado por móvil produce Word y Excel locales válidos',async()=>{
   const excel=await localDocument('excel',obras);
   const reader=new ExcelJS.Workbook();
   await reader.xlsx.load(excel.buffer as ArrayBuffer);
-  expect(reader.getWorksheet('Logística')!.getCell('A1').value).toBe('REPORTE LOGÍSTICO - GRUPO CHEMA CONSTRUCCIONES');
+  expect(reader.getWorksheet('Logística')!.getCell('A1').value).toBe('Reporte logístico · Grupo Chema Construcciones');
 });
