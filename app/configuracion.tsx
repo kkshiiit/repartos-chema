@@ -5,6 +5,7 @@ import { LocalBackupActions } from '../src/components/LocalBackupActions';
 import { BackupImport } from '../src/components/BackupImport';
 import { ToolGroup, ToolRow } from '../src/components/ToolsLayout';
 import { userError } from '../src/services/errors';
+import { openLink } from '../src/services/links';
 import { useTheme } from '../src/context/ThemeContext';
 import React, { useEffect, useState } from 'react';
 import { View, Text, Share, Pressable, Switch } from 'react-native';
@@ -23,6 +24,7 @@ import {
   MapPin,
   Moon,
   Share2,
+  ShieldCheck,
   SunMedium,
   SmartphoneNfc,
   UserRoundCog,
@@ -53,7 +55,9 @@ import { usePin } from '../src/context/PinContext';
 import { api } from '../src/sync/api';
 import { ajustesDe } from '../src/domain/extras';
 
-type Panel = 'feedback' | 'responsables' | 'copies' | 'depot' | 'members' | 'rotate';
+type Panel = 'feedback' | 'responsables' | 'copies' | 'depot' | 'members' | 'rotate' | 'privacy';
+/** Política completa, pública (Google Play pide poder abrirla desde la app). */
+const PRIVACY_URL = 'https://github.com/kkshiiit/repartos-chema/blob/main/docs/PRIVACIDAD.md';
 const titles: Record<Panel, string> = {
   feedback: 'Avisos y sonidos',
   responsables: 'Responsables de reparto',
@@ -61,6 +65,7 @@ const titles: Record<Panel, string> = {
   depot: 'Depósito',
   members: 'Personas del equipo',
   rotate: 'Cambiar el código del equipo',
+  privacy: 'Privacidad',
 };
 
 function ResponsibleEditor({
@@ -359,6 +364,12 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
           detail="Cada parte de la app, explicada"
           icon={BookOpen}
           onPress={() => router.push('/guia')}
+        />
+        <ToolRow
+          label="Privacidad"
+          detail="Qué datos guarda la app y cómo borrarlos"
+          icon={ShieldCheck}
+          onPress={() => open('privacy')}
           last
         />
       </ToolGroup>
@@ -504,6 +515,31 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
               return ok;
             }}
           />
+        ) : null}
+        {panel === 'privacy' ? (
+          <>
+            <Text style={s.body}>
+              Los datos del equipo (personas, clientes, alquileres, materiales, cobros y fotos) se
+              guardan en el servidor del equipo y solo los ven los teléfonos con el código.
+            </Text>
+            <Text style={s.body}>
+              La ubicación de una obra se guarda solo si alguien la carga: con «Usar mi GPS», un
+              link de Google Maps o coordenadas. La del viaje del día queda en este teléfono. Las
+              fotos se guardan sin los datos ocultos de ubicación.
+            </Text>
+            <Text style={s.body}>
+              No hay publicidad, estadísticas ni rastreadores, y no se venden datos.
+            </Text>
+            <Text style={s.body}>
+              Salir del equipo desvincula este teléfono, pero no borra los datos. Para borrar todo
+              el equipo, el responsable lo pide por correo, como explica la política.
+            </Text>
+            <Button
+              label="Ver la política completa"
+              variant="secondary"
+              onPress={() => openLink(PRIVACY_URL).catch((e) => setError(userError(e)))}
+            />
+          </>
         ) : null}
         {panel === 'copies' ? (
           <>
