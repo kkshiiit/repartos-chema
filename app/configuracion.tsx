@@ -148,7 +148,16 @@ export default function Configuracion() {
 export function SettingsScreen({ tab = false }: { tab?: boolean }) {
   const { C, s } = useUI();
   const theme = useTheme();
-  const { user, session, members, refreshMembers, removeMember, switchUser, leaveTeam, rotateCode } = useAuth();
+  const {
+    user,
+    session,
+    members,
+    refreshMembers,
+    removeMember,
+    switchUser,
+    leaveTeam,
+    rotateCode,
+  } = useAuth();
   const { state, dispatch, note, retry } = useInventory();
   const { withPin } = usePin();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -196,59 +205,162 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
       .catch(() => undefined);
   const version = Constants.expoConfig?.version || '1.0.0';
   return (
-    <Screen title={tab ? "Más" : "Ajustes"} back={!tab}>
+    <Screen title={tab ? 'Más' : 'Ajustes'} back={!tab}>
       {/* Quién está usando este teléfono: lo primero que hay que confirmar. */}
       <View style={[s.row, { gap: 14, paddingVertical: 4 }]}>
-        <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: C.onPrimary, fontSize: 24, fontFamily: fonts.display }}>{initials(user?.nombre)}</Text>
+        <View
+          style={{
+            width: 60,
+            height: 60,
+            borderRadius: 30,
+            backgroundColor: C.primary,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ color: C.onPrimary, fontSize: 24, fontFamily: fonts.display }}>
+            {initials(user?.nombre)}
+          </Text>
         </View>
         <View style={s.grow}>
           <Text style={s.h2}>{user?.nombre}</Text>
-          <Text style={s.muted}>{session?.teamName} · todo queda en la Auditoría con tu nombre</Text>
+          <Text style={s.muted}>
+            {session?.teamName} · todo queda en la Auditoría con tu nombre
+          </Text>
         </View>
       </View>
 
       <ToolGroup title="Registro">
-        <ToolRow label="Resumen de la semana" detail="Qué salió, qué volvió, cobros y quién debe" icon={ChartColumn} onPress={() => router.push('/resumen')} />
-        <ToolRow label="Auditoría" detail="Quién hizo cada cambio y cuándo" icon={ClipboardList} onPress={() => router.push('/historial')} />
-        <ToolRow label="Copias y volver atrás" detail="Copia semanal automática" icon={ArchiveRestore} onPress={() => router.push('/copias')} last />
+        <ToolRow
+          label="Resumen de la semana"
+          detail="Qué salió, qué volvió, cobros y quién debe"
+          icon={ChartColumn}
+          onPress={() => router.push('/resumen')}
+        />
+        <ToolRow
+          label="Auditoría"
+          detail="Quién hizo cada cambio y cuándo"
+          icon={ClipboardList}
+          onPress={() => router.push('/historial')}
+        />
+        <ToolRow
+          label="Copias y volver atrás"
+          detail="Copia semanal automática"
+          icon={ArchiveRestore}
+          onPress={() => router.push('/copias')}
+          last
+        />
       </ToolGroup>
 
       <ToolGroup title="Trabajo">
-        <ToolRow label="Combos de carga" detail="Cargas armadas para elegir rápido" icon={Layers} onPress={() => router.push('/combos')} />
-        <ToolRow label="Responsables de reparto" value={String(state.responsables.length)} icon={Truck} onPress={() => open('responsables')} />
-        <ToolRow label="Dirección del depósito" detail={depot.direccion} icon={MapPin} onPress={() => open('depot')} />
-        <ToolRow label="Planillas Word y Excel" detail="Remitos y reportes" icon={FileSpreadsheet} onPress={() => router.push('/exportar')} />
+        <ToolRow
+          label="Combos de carga"
+          detail="Cargas armadas para elegir rápido"
+          icon={Layers}
+          onPress={() => router.push('/combos')}
+        />
+        <ToolRow
+          label="Responsables de reparto"
+          value={String(state.responsables.length)}
+          icon={Truck}
+          onPress={() => open('responsables')}
+        />
+        <ToolRow
+          label="Dirección del depósito"
+          detail={depot.direccion}
+          icon={MapPin}
+          onPress={() => open('depot')}
+        />
+        <ToolRow
+          label="Planillas Word y Excel"
+          detail="Remitos y reportes"
+          icon={FileSpreadsheet}
+          onPress={() => router.push('/exportar')}
+        />
         <ToolRow label="Avisos y sonidos" icon={Bell} onPress={() => open('feedback')} />
         <PhotoRule />
       </ToolGroup>
 
       <ToolGroup title="Equipo">
-        <ToolRow label="Compartir código del equipo" detail={session?.code} icon={Share2} onPress={shareCode} />
-        <ToolRow label="Personas del equipo" value={String(members.length)} icon={UsersRound} onPress={() => open('members')} />
+        <ToolRow
+          label="Compartir código del equipo"
+          detail={session?.code}
+          icon={Share2}
+          onPress={shareCode}
+        />
+        <ToolRow
+          label="Personas del equipo"
+          value={String(members.length)}
+          icon={UsersRound}
+          onPress={() => open('members')}
+        />
         <ResponsableCard />
-        <ToolRow label="Cambiar código" detail="Si llegó a alguien que no debía tenerlo" icon={KeyRound} onPress={() => open('rotate')} />
-        <ToolRow label="Cambiar de persona" detail="Para usar este teléfono con otro nombre" icon={UserRoundCog} onPress={switchUser} last />
+        <ToolRow
+          label="Cambiar código"
+          detail="Si llegó a alguien que no debía tenerlo"
+          icon={KeyRound}
+          onPress={() => open('rotate')}
+        />
+        <ToolRow
+          label="Cambiar de persona"
+          detail="Para usar este teléfono con otro nombre"
+          icon={UserRoundCog}
+          onPress={switchUser}
+          last
+        />
       </ToolGroup>
 
       <View style={{ gap: 8 }}>
-        <Text accessibilityRole="header" style={{ color: C.muted, fontFamily: fonts.semibold, fontSize: 15, paddingLeft: 4 }}>
+        <Text
+          accessibilityRole="header"
+          style={{ color: C.muted, fontFamily: fonts.semibold, fontSize: 15, paddingLeft: 4 }}
+        >
           Apariencia
         </Text>
         <View accessibilityRole="radiogroup" style={[s.row, { gap: 8, alignItems: 'stretch' }]}>
-          <ThemeOption label="Sol" detail="Para la calle" icon={SunMedium} selected={theme.preference === 'light'} onPress={() => theme.setPreference('light')} />
-          <ThemeOption label="Noche" detail="No encandila" icon={Moon} selected={theme.preference === 'dark'} onPress={() => theme.setPreference('dark')} />
-          <ThemeOption label="Auto" detail="Como el teléfono" icon={SmartphoneNfc} selected={theme.preference === 'system'} onPress={() => theme.setPreference('system')} />
+          <ThemeOption
+            label="Sol"
+            detail="Para la calle"
+            icon={SunMedium}
+            selected={theme.preference === 'light'}
+            onPress={() => theme.setPreference('light')}
+          />
+          <ThemeOption
+            label="Noche"
+            detail="No encandila"
+            icon={Moon}
+            selected={theme.preference === 'dark'}
+            onPress={() => theme.setPreference('dark')}
+          />
+          <ThemeOption
+            label="Auto"
+            detail="Como el teléfono"
+            icon={SmartphoneNfc}
+            selected={theme.preference === 'system'}
+            onPress={() => theme.setPreference('system')}
+          />
         </View>
         {theme.error ? <Notice text={theme.error} tone="error" /> : null}
       </View>
 
       <ToolGroup title="Datos">
-        <ToolRow label="Exportar e importar copia" detail="Todo en un archivo JSON" icon={FileDown} onPress={() => open('copies')} last />
+        <ToolRow
+          label="Exportar e importar copia"
+          detail="Todo en un archivo JSON"
+          icon={FileDown}
+          onPress={() => open('copies')}
+          last
+        />
       </ToolGroup>
 
       <ToolGroup title="Ayuda">
-        <ToolRow label="Guía de uso" detail="Cada parte de la app, explicada" icon={BookOpen} onPress={() => router.push('/guia')} last />
+        <ToolRow
+          label="Guía de uso"
+          detail="Cada parte de la app, explicada"
+          icon={BookOpen}
+          onPress={() => router.push('/guia')}
+          last
+        />
       </ToolGroup>
 
       <ConfirmButton
@@ -267,13 +379,16 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
         onClose={close}
         busy={busy}
         protectChanges={panel === 'depot' || panel === 'responsables' || panel === 'feedback'}
-        hasChanges={panel === 'responsables' && names !== null && names !== state.responsables.join('\n')}
+        hasChanges={
+          panel === 'responsables' && names !== null && names !== state.responsables.join('\n')
+        }
       >
         {panel === 'rotate' ? (
           <>
             <Text style={s.body}>
-              Se genera un código nuevo y el anterior deja de funcionar al instante. Los demás teléfonos van a tener
-              que entrar de nuevo con el código nuevo (no pierden nada). Después compartí el código nuevo.
+              Se genera un código nuevo y el anterior deja de funcionar al instante. Los demás
+              teléfonos van a tener que entrar de nuevo con el código nuevo (no pierden nada).
+              Después compartí el código nuevo.
             </Text>
             <Button
               label="Cambiar código"
@@ -281,12 +396,15 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
               loading={busy}
               onPress={() =>
                 run(() =>
-                  withPin('Cambiar el código saca del equipo a todos los teléfonos hasta que usen el nuevo.', async (pin) => {
-                    await api.pinVerify(session!.code, pin);
-                    await note?.('Cambió el código del equipo');
-                    await retry();
-                    await rotateCode(pin);
-                  }),
+                  withPin(
+                    'Cambiar el código saca del equipo a todos los teléfonos hasta que usen el nuevo.',
+                    async (pin) => {
+                      await api.pinVerify(session!.code, pin);
+                      await note?.('Cambió el código del equipo');
+                      await retry();
+                      await rotateCode(pin);
+                    },
+                  ),
                 ).then((ok) => {
                   if (ok) close();
                 })
@@ -297,7 +415,10 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
         {panel === 'members' ? (
           <>
             {members.map((m) => (
-              <View key={m.id} style={[s.row, { minHeight: 56, borderBottomWidth: 1, borderColor: C.hairline }]}>
+              <View
+                key={m.id}
+                style={[s.row, { minHeight: 56, borderBottomWidth: 1, borderColor: C.hairline }]}
+              >
                 <View
                   style={{
                     width: 40,
@@ -308,7 +429,9 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
                     justifyContent: 'center',
                   }}
                 >
-                  <Text style={{ color: C.text, fontFamily: fonts.semibold }}>{initials(m.name)}</Text>
+                  <Text style={{ color: C.text, fontFamily: fonts.semibold }}>
+                    {initials(m.name)}
+                  </Text>
                 </View>
                 <View style={s.grow}>
                   <Text style={s.body}>
@@ -317,7 +440,11 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
                   </Text>
                   {m.lastSeen ? (
                     <Text style={s.muted}>
-                      Última actividad {new Date(m.lastSeen).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}
+                      Última actividad{' '}
+                      {new Date(m.lastSeen).toLocaleString('es-AR', {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}
                     </Text>
                   ) : null}
                 </View>
@@ -326,9 +453,18 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
                     accessibilityRole="button"
                     accessibilityLabel={`Quitar a ${m.name} de la lista`}
                     onPress={() =>
-                      void run(() => withPin(`Sacar a ${m.name} de la lista del equipo.`, (pin) => removeMember(m.id, pin)))
+                      void run(() =>
+                        withPin(`Sacar a ${m.name} de la lista del equipo.`, (pin) =>
+                          removeMember(m.id, pin),
+                        ),
+                      )
                     }
-                    style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
+                    style={{
+                      minWidth: 48,
+                      minHeight: 48,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
                   >
                     <X size={20} color={C.danger} />
                   </Pressable>
@@ -336,7 +472,8 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
               </View>
             ))}
             <Text style={s.muted}>
-              Quitar a alguien solo lo saca de la lista de nombres. Su historial queda en la Auditoría.
+              Quitar a alguien solo lo saca de la lista de nombres. Su historial queda en la
+              Auditoría.
             </Text>
             <Button label="Invitar con el código" icon={Share2} onPress={shareCode} />
           </>
@@ -371,12 +508,21 @@ export function SettingsScreen({ tab = false }: { tab?: boolean }) {
         {panel === 'copies' ? (
           <>
             <Notice text="Exportar guarda TODO (alquileres, depósito, combos, auditoría y fotos) en un archivo JSON. Importar reemplaza los datos del equipo por los del archivo, en todos los teléfonos, y queda registrado en la Auditoría." />
-            <StepTitle title="Exportar" hint="Guarda un archivo con todo, para tener afuera del teléfono." />
+            <StepTitle
+              title="Exportar"
+              hint="Guarda un archivo con todo, para tener afuera del teléfono."
+            />
             <LocalBackupActions part="safe" />
-            <StepTitle title="Importar" hint="Reemplaza los datos del equipo por los del archivo." />
+            <StepTitle
+              title="Importar"
+              hint="Reemplaza los datos del equipo por los del archivo."
+            />
             <BackupImport />
             <View style={s.divider} />
-            <StepTitle title="Empezar de cero" hint="Deja el inventario vacío. Antes se guarda una copia para poder volver." />
+            <StepTitle
+              title="Empezar de cero"
+              hint="Deja el inventario vacío. Antes se guarda una copia para poder volver."
+            />
             <LocalBackupActions part="danger" />
           </>
         ) : null}
@@ -393,27 +539,48 @@ function PhotoRule() {
   const { state, record } = useInventory();
   const on = !!ajustesDe(state).fotoEntrega;
   const [busy, setBusy] = useState(false);
+  const cambiar = async (value: boolean) => {
+    setBusy(true);
+    try {
+      await record?.(
+        value
+          ? 'Activó «pedir foto al entregar» para el equipo'
+          : 'Desactivó «pedir foto al entregar»',
+        { kind: 'AJUSTE', fotoEntrega: value },
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Ley de Fitts: se toca toda la fila, no solo el interruptor chiquito.
   return (
-    <View style={[s.row, { gap: 12, minHeight: 64, paddingVertical: 12 }]}>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Pedir foto al entregar"
+      accessibilityState={{ checked: on, disabled: busy || !record }}
+      disabled={busy || !record}
+      onPress={() => void cambiar(!on)}
+      style={[s.row, { gap: 12, minHeight: 64, paddingVertical: 12 }]}
+    >
       <Camera size={22} color={C.accent} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[s.body, { fontFamily: fonts.medium }]}>Pedir foto al entregar</Text>
-        <Text style={s.muted}>Para todo el equipo. Prueba de cómo quedó el material ante un reclamo.</Text>
+        <Text style={s.muted}>
+          Para todo el equipo. Prueba de cómo quedó el material ante un reclamo.
+        </Text>
       </View>
-      <Switch
-        accessibilityLabel="Pedir foto al entregar"
-        value={on}
-        disabled={busy || !record}
-        trackColor={{ false: C.line, true: C.primary }}
-        onValueChange={async (value) => {
-          setBusy(true);
-          try {
-            await record?.(value ? 'Activó «pedir foto al entregar» para el equipo' : 'Desactivó «pedir foto al entregar»', { kind: 'AJUSTE', fotoEntrega: value });
-          } finally {
-            setBusy(false);
-          }
-        }}
-      />
-    </View>
+      {/* El interruptor solo muestra el estado: el toque lo maneja la fila, así un toque cambia una sola vez. */}
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      >
+        <Switch
+          value={on}
+          disabled={busy || !record}
+          trackColor={{ false: C.line, true: C.primary }}
+        />
+      </View>
+    </Pressable>
   );
 }

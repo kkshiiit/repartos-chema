@@ -130,10 +130,13 @@ npm ci
 npm run check                 # tipos + lint + pruebas unitarias
 npm run build:web && npm run preview   # versión web de prueba en http://localhost:8081
 npm run test:ui -- --trace off         # recorrido real con dos teléfonos (crea equipos "QA …")
+npm run test:ux               # leyes de UX: todas las pantallas, claro y oscuro (después de build:web)
 npm run qa:cleanup            # borra los equipos "QA …" (requiere SUPABASE_ACCESS_TOKEN)
 npm run build:android         # APK ARM64 verificado (firma, paquete y versión)
 # Publicar: GitHub Actions → «Publicar versión» (con aprobación). Ver docs/PUBLICAR.md
 ```
+
+Todo cambio visible sigue las [leyes de UX de Shitakoi](docs/LEYES-UX.md). `npm run test:ux` abre todas las pantallas en un celular de 360 x 800, claro y oscuro, sin tocar el servidor, y falla si algo que se toca mide menos de 48, si algo se sale de la pantalla o si un botón no tiene nombre. En cada pull request corre solo.
 
 No hay variables de entorno obligatorias ni claves secretas en el proyecto. Ver [Seguridad](docs/SEGURIDAD.md).
 

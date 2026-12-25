@@ -26,3 +26,25 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+
+  ux:
+    name: Leyes de UX (todas las pantallas, claro y oscuro)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:web
+      - name: Revisión de las leyes de UX (ver docs/LEYES-UX.md)
+        run: npm run test:ux -- revision-ux
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-y-revision-ux
+          path: revision-ux
+

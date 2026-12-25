@@ -43,7 +43,8 @@ export function StatBoard({ items, value, onChange }: { items: Stat[]; value?: s
             >
               {t.n}
             </Text>
-            <Text numberOfLines={1} style={{ color: C.text, fontFamily: fonts.medium, fontSize: 14, maxWidth: '100%' }}>
+            {/* Hasta 2 renglones: en un celular de 360 «En depósito» se cortaba con «…». */}
+            <Text numberOfLines={2} style={{ color: C.text, fontFamily: fonts.medium, fontSize: 14, maxWidth: '100%', textAlign: 'center' }}>
               {t.label}
             </Text>
             {selected ? (

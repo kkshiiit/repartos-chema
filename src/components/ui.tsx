@@ -188,7 +188,8 @@ export function Button({
         onPressOut={() => press(1)}
         style={({ pressed }) => [
           {
-            minHeight: compact ? 40 : variant === 'primary' ? 50 : 46,
+            // Ley de Fitts (docs/LEYES-UX.md): nada que se toque mide menos de 48.
+            minHeight: compact ? 48 : variant === 'primary' ? 50 : 48,
             borderRadius: compact ? 10 : radius.input,
             paddingHorizontal: compact ? 12 : 18,
             paddingVertical: 11,
@@ -327,7 +328,7 @@ export function Chip({
       aria-pressed={onPress ? selected : undefined}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: onPress ? 44 : 28,
+        minHeight: onPress ? 48 : 28,
         maxWidth: '100%',
         flexShrink: 1,
         paddingHorizontal: onPress ? 16 : 10,
@@ -1101,9 +1102,9 @@ function BandIcon({
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        width: 44,
-        height: 44,
-        borderRadius: 22,
+        width: 48,
+        height: 48,
+        borderRadius: 24,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: pressed ? '#FFFFFF2E' : 'transparent',
